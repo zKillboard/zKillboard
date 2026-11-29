@@ -1,6 +1,4 @@
 # zKillboard Cron Worker
-FROM node:24-bookworm-slim AS node
-
 FROM php:8.4-cli-bookworm
 
 WORKDIR /app
@@ -33,9 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libsqlite3-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Node.js for fitting-data updates.
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
-RUN bash --version && node --version
+RUN bash --version
 
 # Compile extensions not already supplied by the official PHP image.
 RUN docker-php-ext-install \
