@@ -23,6 +23,13 @@ function toNumber(value) {
     return match ? parseFloat(match[1]) : null;
 }
 
+function formatZtopDecimal(value) {
+    return Number(value.replace(/,/g, '')).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).padStart(6, '\u00a0');
+}
+
 function updateDelta(el, delta) {
     if (!el) return;
     el.textContent = '';
@@ -30,7 +37,7 @@ function updateDelta(el, delta) {
     if (!delta || delta === '0' || delta === '+0' || delta === '-0') return;
     const value = Number(delta);
     const text = delta.toString().startsWith('+') || delta.toString().startsWith('-') ? delta : (value > 0 ? `+${delta}` : `${delta}`);
-    el.textContent = text;
+    el.textContent = String(text).replace(/\d[\d,]*\.\d+/g, formatZtopDecimal);
     el.classList.add(value >= 0 ? 'positive' : 'negative');
 }
 
@@ -134,9 +141,9 @@ function parseServerLine(line) {
         role: roleMatch ? roleMatch[1] : '',
         cpu: cpuMatch ? `${cpuMatch[1]}%` : '--',
         load: loadMatch ? loadMatch[1] : '--',
-        memory: memMatch ? `${memMatch[1]}G/${memMatch[2]}G` : (memAlt ? memAlt[1] : '--'),
+        memory: memMatch ? `${memMatch[1]}G / ${memMatch[2]}G` : (memAlt ? memAlt[1] : '--'),
         redis: redisMatch ? redisMatch[1] : '--',
-        mongo: mongoMatch ? `${mongoMatch[1]}G/${mongoMatch[2]}G` : (mongoAlt ? mongoAlt[1] : '--'),
+        mongo: mongoMatch ? `${mongoMatch[1]}G / ${mongoMatch[2]}G` : (mongoAlt ? mongoAlt[1] : '--'),
         cpuValue,
         loadValue,
         memUsed,
@@ -220,6 +227,7 @@ function renderServers(servers) {
             const metric = document.createElement('span');
             metric.className = 'ztop-server-metric';
             metric.textContent = parsed ? parsed[key === 'mem' ? 'memory' : key] : '--';
+            metric.textContent = metric.textContent.replace(/\d[\d,]*(?:\.\d+)?/g, formatZtopDecimal);
             graph.append(canvas, metric);
             row.appendChild(graph);
         });
@@ -403,7 +411,7 @@ function renderGroups(metrics) {
         const valueWrap = document.createElement('div');
         const value = document.createElement('span');
         value.className = 'ztop-card-value';
-        value.textContent = metric.num || metric.raw || '--';
+        value.textContent = String(metric.num || metric.raw || '--').replace(/\d[\d,]*\.\d+/g, formatZtopDecimal);
         const delta = document.createElement('span');
         delta.className = 'ztop-card-delta';
         updateDelta(delta, metric.delta);

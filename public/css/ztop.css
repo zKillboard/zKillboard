@@ -2,6 +2,7 @@
     max-width: 1280px;
     margin: 0 auto;
     color: #d3d3d3;
+    font-variant-numeric: tabular-nums;
 }
 
 .ztop-hero {
@@ -127,7 +128,15 @@
 }
 
 .ztop-server-metric {
+    width: 7ch;
+    flex-shrink: 0;
+    text-align: right;
     white-space: nowrap;
+}
+
+.ztop-server-row > div:nth-child(5) .ztop-server-metric,
+.ztop-server-row > div:nth-child(7) .ztop-server-metric {
+    width: 17ch;
 }
 
 .ztop-server-metric-graph {
@@ -139,6 +148,7 @@
 
 .ztop-server-sparkline {
     width: 56px;
+    flex-shrink: 0;
     height: 16px;
     opacity: 0.9;
 }
@@ -264,6 +274,7 @@
     align-items: center;
     margin-top: 4px;
     position: relative;
+    white-space: nowrap;
 }
 
 .ztop-card-value {
