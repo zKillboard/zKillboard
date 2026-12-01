@@ -27,17 +27,13 @@ while ($minute == date("Hi")) {
             continue;
         }
 
-        $raw = Kills::getEsiKill($killID);
-        if ($raw != null) {
-            // Do we already have a good link for this killID?
-            $count = $mdb->count("crestmails", ['killID' => $killID, 'processed' => true]);
-            if ($count > 0) {
-                $mdb->set("crestmails", ['killID' => $killID, 'processed' => ['$ne' => true]], ['processed' => 'invalid/duplicate'], true);
-            } else {
-              $mdb->set("crestmails", ['killID' => $killID, 'hash' => $hash], ['processed' => 'delayed']);
-            }
+        // Ignore additional hashes once this killmail has a processed hash.
+        if ($mdb->exists("crestmails", ['killID' => $killID, 'processed' => true])) {
+            $mdb->set("crestmails", $row, ['processed' => 'invalid/duplicate']);
             continue;
         }
+
+        // Raw data alone does not verify this hash; check it with ESI.
         if (in_array($killID, $checked)) {
             // we've already pulled this one?  check again later
             Util::out("ESI Fetch $killID $hash ... later");
@@ -108,7 +104,7 @@ function success(&$guzzler, &$params, &$content) {
     $doc = json_decode($content, true);
 
     try {
-        $esimails->insertOne($doc);
+        $esimails->updateOne(['killmail_id' => $row['killID']], ['$setOnInsert' => $doc], ['upsert' => true]);
 
         $unixtime = strtotime($doc['killmail_time']);
         $mdb->set("crestmails", ['killID' => $row['killID'], 'hash' => $row['hash']], ['processed' => 'delayed', 'epoch' => $unixtime]);
