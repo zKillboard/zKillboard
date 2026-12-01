@@ -83,6 +83,7 @@ foreach ($cursor as $row) {
 
     $killID = (int) $row['killID'];
     $hash = trim($row['zkb']['hash']);
+    if ($hash == "CCP VERIFIED") continue;
     if ($killID < 0 || $hash == "") { echo "Skipping $killID ($hash)\n"; continue; }
 
     $hashes[$killID] = $hash;
