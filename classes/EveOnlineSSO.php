@@ -63,7 +63,8 @@ class EveOnlineSSO
         $state = ($this->state === null) ? $this->createState() : $this->state;
         $this->state = $state;
         $this->setSessionState($state, $session);
-        session_write_close();
+        $sessionClosed = session_write_close();
+        MongoSessionHandler::logDiagnostic('login_redirect', ['closed' => $sessionClosed], !$sessionClosed);
 
         $fields = [
             "response_type" => "code", 

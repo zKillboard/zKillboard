@@ -6,6 +6,7 @@ function handler($request, $response, $args, $container)
     global $esiServer, $adminCharacter, $ip;
 
 	$sessID = session_id();
+	MongoSessionHandler::logDiagnostic('callback', ['empty' => empty($_SESSION), 'has_oauth_state' => isset($_SESSION['oauth2State'])], empty($_SESSION) || !isset($_SESSION['oauth2State']));
 
 	if (sizeof($_SESSION) == 0) {
 		if ($redis->get("invalid_login:$ip") >= 3) {
