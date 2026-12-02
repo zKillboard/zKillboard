@@ -83,7 +83,7 @@
 .ztop-server-row,
 .ztop-server-header {
     display: grid;
-    grid-template-columns: max-content minmax(120px, max-content) repeat(5, minmax(0, 1fr));
+    grid-template-columns: 2rem minmax(120px, max-content) repeat(5, minmax(0, 1fr));
     align-items: center;
     gap: 8px;
 }
