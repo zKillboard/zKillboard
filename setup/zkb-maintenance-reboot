@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+
+# Planned reboot for server128gb, zkbdbs1, and zkbdbs2.
+# Install as /usr/local/sbin/zkb-maintenance-reboot and run with sudo.
+#
+# Scheduling a reboot five minutes ahead creates systemd's shutdown marker.
+# The health endpoint then reports systemActive=false so the DNS rotator can
+# remove this host while nginx, PHP, and existing SSH sessions keep running.
+# Preparation stops Monit and cron, then hands off Redis if this host is primary.
+# Replicas also get the full five-minute DNS drain; successful preparation does
+# not reboot early or add another wait. MongoDB is not managed by this command.
+#
+# A temporary systemd job keeps preparation independent of the SSH connection.
+# Failure or timeout cancels the reboot and restores previously active Monit/cron
+# services. A completed Redis handoff is not reversed. Already-running cron jobs
+# may continue after the cron daemon stops.
+#
+# Start:    sudo zkb-maintenance-reboot
+# Cancel:   sudo zkb-maintenance-reboot cancel
+# Progress: sudo journalctl -fu zkb-maintenance-reboot
+# Use one server at a time. Plain reboot/shutdown commands bypass this workflow.
+# The --prepare and --cleanup arguments below are internal systemd entry points.
+
+set -euo pipefail
+
+if (( EUID != 0 )); then
+	echo "Run this command with sudo." >&2
+	exit 1
+fi
+
+case "${1:-}" in
+	"")
+		if [[ -e /run/systemd/shutdown/scheduled || -d /run/zkb-maintenance-reboot ]]; then
+			echo "A shutdown or maintenance reboot is already pending." >&2
+			exit 1
+		fi
+		script=$(readlink -f "$0")
+		# Abort stalled preparation before the five-minute reboot deadline.
+		# ExecStopPost runs cleanup even if systemd kills the preparation process.
+		systemd-run --unit=zkb-maintenance-reboot --collect --no-block \
+			--property=Type=oneshot --property=TimeoutStartSec=4min \
+			--property=TimeoutStopSec=30s \
+			--property="ExecStopPost=$script --cleanup" "$script" --prepare
+		echo "Preparation started. Follow progress with: journalctl -fu zkb-maintenance-reboot"
+		echo "Cancel with: sudo zkb-maintenance-reboot cancel"
+		;;
+	cancel)
+		# A successful preparation job may already have been collected by systemd.
+		# Its /run state remains so cancellation can still undo the scheduled reboot.
+		if [[ $(systemctl show zkb-maintenance-reboot.service -p LoadState --value) != "not-found" ]]; then
+			systemctl stop zkb-maintenance-reboot.service
+		fi
+		SERVICE_RESULT=canceled "$0" --cleanup
+		;;
+	--cleanup)
+		# systemd supplies SERVICE_RESULT; success leaves the scheduled reboot intact.
+		if [[ "${SERVICE_RESULT:-success}" == "success" || ! -d /run/zkb-maintenance-reboot ]]; then
+			exit 0
+		fi
+		if [[ -f /run/zkb-maintenance-reboot/scheduled ]]; then
+			shutdown -c
+		fi
+		# Restore only services that were active when preparation started.
+		for service in cron.service monit.service; do
+			if [[ -f /run/zkb-maintenance-reboot/"$service" ]]; then
+				timeout -k 1s 10s systemctl start "$service" || echo "Could not restore $service" >&2
+			fi
+		done
+		rm -rf /run/zkb-maintenance-reboot
+		echo "Maintenance reboot canceled."
+		;;
+	--prepare)
+		if [[ -e /run/systemd/shutdown/scheduled ]]; then
+			echo "Another shutdown is already scheduled; leaving it unchanged." >&2
+			exit 1
+		fi
+		# This root-only state records ownership and original service states.
+		# It is removed on cancellation, or automatically when the host reboots.
+		mkdir -m 700 /run/zkb-maintenance-reboot
+		for service in monit.service cron.service; do
+			if systemctl is-active --quiet "$service"; then
+				touch /run/zkb-maintenance-reboot/"$service"
+			fi
+		done
+		# Record ownership before scheduling so cleanup also covers interruption.
+		touch /run/zkb-maintenance-reboot/scheduled
+		shutdown -r +5 "Planned maintenance: draining DNS and handing off Redis"
+		# Stop monitoring first so it cannot restart cron during preparation.
+		for service in monit.service cron.service; do
+			echo "Stopping $service..."
+			timeout -k 1s 10s systemctl stop "$service"
+		done
+
+		# All three hosts use local Redis on 6379 and Sentinel on 26379, no password,
+		# with the monitored group named mymaster. Bound each call against hangs.
+		info=$(timeout -k 1s 3s redis-cli --raw INFO replication)
+		info=${info//$'\r'/}
+		if grep -qx 'role:slave' <<< "$info"; then
+			echo "Local Redis is already a replica; skipping failover."
+		elif grep -qx 'role:master' <<< "$info"; then
+			echo "Requesting Sentinel failover for mymaster..."
+			reply=$(timeout -k 1s 3s redis-cli --raw -p 26379 SENTINEL FAILOVER mymaster)
+			reply=${reply//$'\r'/}
+			if [[ "$reply" != "OK" && "$reply" != INPROG* ]]; then
+				echo "Sentinel rejected failover: $reply" >&2
+				exit 1
+			fi
+			# Sentinel accepts the request asynchronously (or reports INPROG).
+			# Confirm local demotion and a working link to the new primary.
+			deadline=$((SECONDS + 120))
+			ready=false
+			while (( SECONDS < deadline )); do
+				if info=$(timeout -k 1s 3s redis-cli --raw INFO replication); then
+					info=${info//$'\r'/}
+					if grep -qx 'role:slave' <<< "$info" && grep -qx 'master_link_status:up' <<< "$info"; then
+						ready=true
+						break
+					fi
+				fi
+				sleep 1
+			done
+			if [[ "$ready" != true ]]; then
+				echo "Timed out waiting for Redis handoff." >&2
+				exit 1
+			fi
+			echo "Local Redis is now a replica connected to its primary."
+		else
+			echo "Could not determine local Redis role." >&2
+			exit 1
+		fi
+		echo "Preparation complete. Web and SSH services remain available until the scheduled reboot."
+		;;
+	*)
+		echo "Usage: zkb-maintenance-reboot [cancel]" >&2
+		exit 1
+		;;
+esac
