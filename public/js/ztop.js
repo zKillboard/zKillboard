@@ -128,7 +128,7 @@ function parseServerLine(line) {
     const redisMatch = line.match(/Redis:\s*([^\s]+)/i);
     const mongoMatch = line.match(/MongoDB:\s*([0-9.,]+)G\/\s*([0-9.,]+)G/i);
     const mongoAlt = line.match(/MongoDB:\s*([^\s]+)/i);
-    const roleMatch = line.match(/^([A-Za-z])\s/);
+    const roleMatch = line.match(/^([ms]{2})\s/);
 
     const memUsed = memMatch ? parseFloat(memMatch[1].replace(/,/g, '')) : null;
     const memTotal = memMatch ? parseFloat(memMatch[2].replace(/,/g, '')) : null;

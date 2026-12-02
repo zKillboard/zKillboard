@@ -277,7 +277,7 @@ addInfo('', 0);
 	$line = exec('date') . " CPU: $cpu% Load: $load  Memory: ${memUsed}G/${memTotal}G  Redis: $mem  MongoDB: ${storageSize}G/${dataSize}G";
 
 	$role = Util::getRole($hostRedis);
-	$line = substr($role, 0, 1) . " $line";
+	$line = ($isMaster ? 'm' : 's') . substr($role, 0, 1) . " $line";
 	$redis->hset("zkb:servers", $hostname, $line);
 	//$redis->setex("zkb:memused", 300, $memUsed);
 	if (!$isMaster) {
