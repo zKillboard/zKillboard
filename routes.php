@@ -161,7 +161,7 @@ foreach ($routes as $route => [$method, $target]) {
 		}
 
 		$cacheControl = $cachePolicies[$target] ?? 'public, max-age=3600';
-		if ($hadSession || session_status() === PHP_SESSION_ACTIVE || !in_array($request->getMethod(), ['GET', 'HEAD']) || $response->hasHeader('Set-Cookie') || str_starts_with($request->getUri()->getPath(), '/cache/bypass/') || $cacheControl === 'no-store') {
+		if ($hadSession || session_status() === PHP_SESSION_ACTIVE || !in_array($request->getMethod(), ['GET', 'HEAD']) || $response->hasHeader('Set-Cookie') || (str_starts_with($request->getUri()->getPath(), '/cache/bypass/') && $target !== 'view/api/healthcheck.php') || $cacheControl === 'no-store') {
 			return $response->withHeader('Cache-Control', 'no-store')
 				->withHeader('CDN-Cache-Control', 'no-store')
 				->withHeader('Cloudflare-CDN-Cache-Control', 'no-store')

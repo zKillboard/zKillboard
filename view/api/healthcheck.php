@@ -5,6 +5,7 @@ function handler($request, $response, $args, $container) {
 
     $hostname = gethostname();
     $res = ['host' => $hostname];
+    $res['systemActive'] = !file_exists('/run/systemd/shutdown/scheduled') && !file_exists('/run/nologin');
 
     try {
 		$redis->ping();
@@ -31,6 +32,7 @@ function handler($request, $response, $args, $container) {
     $response = $response->withHeader('Access-Control-Allow-Methods', 'GET, POST');
     $response = $response->withHeader('Content-Type', 'application/json; charset=utf-8');
     $response = $response->withHeader('Cache-Tag', 'www,api,healthcheck');
+    $response = $response->withHeader('Cache-Control', 'public, max-age=' . (20 - (time() % 20)));
     
     $response->getBody()->write(json_encode($res));
     return $response;
