@@ -63,7 +63,7 @@ RUN pecl channel-update pecl.php.net \
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # Install the MongoDB shell required by the SDE importer.
-COPY --from=mongo:7.0 /usr/bin/mongosh /usr/local/bin/mongosh
+COPY --from=mongo:8.0 /usr/bin/mongosh /usr/local/bin/mongosh
 RUN mongosh --version
 
 # Copy application code

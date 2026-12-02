@@ -23,7 +23,7 @@ for container in "${containers[@]}"; do
 		zkill-www|zkill-cron)
 			docker build --pull -f "$ROOT/Dockerfile.${container#zkill-}" -t "$container" "$ROOT"
 			;;
-		zkill-mongo) docker pull mongo:7.0 ;;
+		zkill-mongo) docker pull mongo:8.0 ;;
 		zkill-redis) docker pull redis:7 ;;
 		zkill-nginx) docker pull nginx:stable ;;
 		redis-websocket)

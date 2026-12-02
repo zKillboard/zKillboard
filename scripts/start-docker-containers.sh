@@ -9,7 +9,7 @@ if ! docker info >/dev/null; then
 	exit 1
 fi
 
-for image in zkill-www zkill-cron mongo:7.0 redis:7 nginx:stable redis-websocket; do
+for image in zkill-www zkill-cron mongo:8.0 redis:7 nginx:stable redis-websocket; do
 	docker image inspect "$image" >/dev/null
 done
 
@@ -22,7 +22,7 @@ for container in zkill-mongo zkill-redis redis-websocket; do
 			docker create --restart unless-stopped --name zkill-mongo \
 				-p 27017:27017 -v zkill-mongo-data:/data/db \
 				--log-opt max-size=50m --log-opt max-file=3 \
-				mongo:7.0 --replSet rs0 --bind_ip_all
+				mongo:8.0 --replSet rs0 --bind_ip_all
 			;;
 		zkill-redis)
 			docker create --restart unless-stopped --name zkill-redis \
