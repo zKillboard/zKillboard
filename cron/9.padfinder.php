@@ -7,7 +7,7 @@ if (date("Hi") != 1000) exit();
 $modified = 0;
 
 $pipeline = [
-    ['$match' => [ 'labels' => 'pvp', 'padhash' => ['$ne' => null] ]],
+    ['$match' => [ 'labels' => ['$in' => ['pvp', 'padding']], 'padhash' => ['$ne' => null] ]],
     ['$group' => [ '_id' => '$padhash', 'count' => ['$sum' => 1] ]],
     ['$match' => [ 'count' => ['$gte' => 3] ]],
     ['$sort' => [ 'count' => -1 ]]
