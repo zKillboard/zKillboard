@@ -36,15 +36,13 @@ function typeHistorySuccess($guzzler, $params, $content)
 
     $type = json_decode($content, true);
     $typeID = (int) $params['typeID'];
-    $row = $mdb->findDoc("prices", ['typeID' => $typeID]);
+    $row = ['typeID' => $typeID];
     foreach ($type as $r) {
         $avgPrice = $r['average'];
         $date = $r['date'];
         $row[$date] = $avgPrice;
     }
-    $row['typeID'] = $typeID;
-
-    $mdb->save("prices", $row);
+    $mdb->getCollection('prices')->updateOne(['typeID' => $typeID], ['$set' => $row], ['upsert' => true]);
 
     $today = date('Ymd', time());
     $key = "tq:pricesFetched:$today";

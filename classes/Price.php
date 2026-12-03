@@ -342,7 +342,7 @@ class Price
         $marketHistory = $mdb->findDoc('prices', ['typeID' => $typeID]);
         if ($marketHistory === null) {
             $marketHistory = ['typeID' => $typeID];
-            $mdb->save('prices', $marketHistory);
+            $mdb->getCollection('prices')->updateOne(['typeID' => $typeID], ['$setOnInsert' => $marketHistory], ['upsert' => true]);
         }
 
         $url = "$esiServer/markets/10000002/history/?type_id=$typeID";
