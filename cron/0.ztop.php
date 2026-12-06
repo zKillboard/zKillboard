@@ -58,6 +58,8 @@ foreach ($mongoBackedQueues as $queue) {
 }
 
 $lastKillCountSent = null;
+$machineRequests = [];
+$lastMachineRequests = 0;
 $previousCpu = null;
 $hour = date('H');
 while ($hour == date('H')) {
@@ -205,6 +207,20 @@ addInfo('', 0);
 	addInfo("Visitors in last 5 minutes", count($uniqueUsers));
 	$apiCount = $mdb->count('visitorlog', ['api' => true]);
 	addInfo('API requests in last 5 minutes', $apiCount);
+
+	if ($isMaster) {
+		if (time() - $lastMachineRequests >= 5) {
+			$machineRequests = iterator_to_array($mdb->getCollection('visitorlog')->aggregate([
+				['$match' => ['dttm' => ['$gte' => new MongoDB\BSON\UTCDateTime((time() - 300) * 1000)], 'machineName' => ['$exists' => true]]],
+				['$group' => ['_id' => '$machineName', 'count' => ['$sum' => 1]]],
+				['$sort' => ['_id' => 1]]
+			]));
+			$lastMachineRequests = time();
+		}
+		foreach ($machineRequests as $machine) {
+			addInfo($machine['_id'] . ' requests in last 5 minutes', $machine['count']);
+		}
+	}
 
 	$ws = $redis->hgetall('zkb:websockets');
 	$total = 0;

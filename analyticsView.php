@@ -26,6 +26,14 @@ while (true) {
         ['$limit' => 10]
     ];
     $agents = iterator_to_array($mdb->getCollection('visitorlog')->aggregate($agentPipeline));
+
+    // Get requests per machine in the last 5 minutes
+    $machinePipeline = [
+        ['$match' => ['dttm' => ['$gte' => new MongoDB\BSON\UTCDateTime((time() - 300) * 1000)], 'machineName' => ['$exists' => true]]],
+        ['$group' => ['_id' => '$machineName', 'count' => ['$sum' => 1]]],
+        ['$sort' => ['count' => -1]]
+    ];
+    $machines = iterator_to_array($mdb->getCollection('visitorlog')->aggregate($machinePipeline));
     
     system('clear');
     echo "Top IPs:\n";
@@ -34,6 +42,8 @@ while (true) {
     show10($uris);
     echo "Top User Agents:\n";
     show10($agents);
+    echo "Requests by Machine (last 5 minutes):\n";
+    show10($machines);
     sleep(5);
 }
 
