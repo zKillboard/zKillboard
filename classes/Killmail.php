@@ -76,7 +76,7 @@ class Killmail
         $mdb->remove('ninetyDays', $p);
         $mdb->remove('oneWeek', $p);
         $mdb->remove('rawmails', $p);
-        $mdb->set('crestmails', $p, ['processed' => false], true);
+        $mdb->set('crestmails', ['killID' => $killID, 'processed' => true], ['processed' => 'fetched'], true);
         $redis->setex("kill-deleted:$killID", 3600, "true");
     }
 }
