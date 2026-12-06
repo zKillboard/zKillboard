@@ -449,10 +449,16 @@ function renderGroups(metrics) {
         const cols = document.createElement('div');
         cols.className = 'ztop-columns';
 
-        const maxLen = Math.max(groupData.left.length, groupData.right.length);
-        for (let i = 0; i < maxLen; i++) {
-            if (groupData.left[i]) cols.appendChild(groupData.left[i]);
-            if (groupData.right[i]) cols.appendChild(groupData.right[i]);
+        if (index === 3) {
+            [...groupData.left, ...groupData.right]
+                .sort((a, b) => a.firstChild.textContent.localeCompare(b.firstChild.textContent, undefined, { sensitivity: 'base' }))
+                .forEach((card) => cols.appendChild(card));
+        } else {
+            const maxLen = Math.max(groupData.left.length, groupData.right.length);
+            for (let i = 0; i < maxLen; i++) {
+                if (groupData.left[i]) cols.appendChild(groupData.left[i]);
+                if (groupData.right[i]) cols.appendChild(groupData.right[i]);
+            }
         }
 
         group.appendChild(cols);

@@ -202,11 +202,11 @@ addInfo('Total Kills (' . number_format(($totalKills / $topKillID) * 100, 1) . '
 addInfo('Top killID', $topKillID);
 addInfo('', 0);
 	$nonApiCount = $mdb->count('visitorlog', ['uri' => '/navbar/']);
-	addInfo('Visitor page loads in last 5 minutes', $nonApiCount);
+	addInfo('Visitors in last 5 minutes: Page loads', $nonApiCount);
 	$uniqueUsers = $mdb->getCollection('visitorlog')->distinct('ip', ['uri' => '/navbar/']);
-	addInfo("Visitors in last 5 minutes", count($uniqueUsers));
+	addInfo('Visitors in last 5 minutes: Unique', count($uniqueUsers));
 	$apiCount = $mdb->count('visitorlog', ['api' => true]);
-	addInfo('API requests in last 5 minutes', $apiCount);
+	addInfo('Requests in last 5 minutes: API', $apiCount);
 
 	if ($isMaster) {
 		if (time() - $lastMachineRequests >= 5) {
@@ -218,7 +218,7 @@ addInfo('', 0);
 			$lastMachineRequests = time();
 		}
 		foreach ($machineRequests as $machine) {
-			addInfo($machine['_id'] . ' requests in last 5 minutes', $machine['count']);
+			addInfo('Requests in last 5 minutes: ' . $machine['_id'], $machine['count']);
 		}
 	}
 
@@ -227,12 +227,12 @@ addInfo('', 0);
 	foreach ($ws as $s => $c) {
 		$total += (int) $c;
 	}
-	addInfo('websocket connections', $total);
+	addInfo('Websocket connections', $total);
 
-	addInfo('Successful ESI calls in last 5 minutes', Status::getStatus('esi', true), false);
-	addInfo('Failed ESI calls in last 5 minutes', Status::getStatus('esi', false), false);
-	addInfo('Successful SSO calls in last 5 minutes', Status::getStatus('sso', true), false);
-	addInfo('Failed SSO calls in last 5 minutes', Status::getStatus('sso', false), false);
+	addInfo('ESI calls in last 5 minutes: Successful', Status::getStatus('esi', true), false);
+	addInfo('ESI calls in last 5 minutes: Failed', Status::getStatus('esi', false), false);
+	addInfo('SSO calls in last 5 minutes: Successful', Status::getStatus('sso', true), false);
+	addInfo('SSO calls in last 5 minutes: Failed', Status::getStatus('sso', false), false);
 
 	$ssoCorps = new RedisTimeQueue("zkb:ssoCorps", 3600);
 	addInfo('', 0, false);
