@@ -7,10 +7,9 @@ require_once __DIR__ . '/../init.php';
 // cron.sh holds this script's flock; use the same lock for manual rebuilds.
 $today = gmdate('Y-m-d');
 $collection = $mdb->getCollection('priceSnapshots');
-$manual = isset($argv[1]);
 $dates = [];
 
-if ($manual) {
+if (isset($argv[1])) {
     $start = $argv[1];
     $end = $argv[2] ?? $start;
     foreach ([$start, $end] as $date) {
@@ -57,7 +56,8 @@ foreach ($dates as $date) {
     }
     $prices = [];
     foreach ($typeIDs as $typeID => $unused) {
-        $prices[$typeID] = Price::getItemPrice($typeID, "$date 12:00", false, true);
+        $price = (float) Price::getItemPrice($typeID, "$date 12:00", false, true);
+        if ($price > 0.01) $prices[$typeID] = $price;
     }
     $json = json_encode((object) $prices, JSON_THROW_ON_ERROR);
 
