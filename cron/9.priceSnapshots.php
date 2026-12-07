@@ -40,11 +40,11 @@ if ($manual) {
 
 if (!$dates) exit();
 $typeIDs = [];
-foreach ($mdb->getCollection('prices')->find([], ['projection' => ['_id' => 0, 'typeID' => 1]]) as $row) {
+foreach ($mdb->getCollection('prices')->find(['typeID' => ['$gt' => 0]], ['projection' => ['_id' => 0, 'typeID' => 1]]) as $row) {
     $typeIDs[(int) $row['typeID']] = true;
 }
 if (!$typeIDs) throw new RuntimeException('No source prices; refusing to publish prices.');
-foreach ($mdb->find('information', ['type' => 'typeID'], [], null, ['id' => 1]) as $type) {
+foreach ($mdb->find('information', ['type' => 'typeID', 'id' => ['$gt' => 0]], [], null, ['id' => 1]) as $type) {
     $typeIDs[(int) $type['id']] = true;
 }
 ksort($typeIDs, SORT_NUMERIC);
