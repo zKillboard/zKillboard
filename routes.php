@@ -168,7 +168,7 @@ foreach ($routes as $route => [$method, $target]) {
 				->withHeader('Expires', '0');
 		}
 
-		if ($response->getStatusCode() >= 400 || in_array('error', explode(',', $response->getHeaderLine('Cache-Tag')))) {
+		if (($response->getStatusCode() >= 400 || in_array('error', explode(',', $response->getHeaderLine('Cache-Tag')))) && !$response->hasHeader('Cloudflare-CDN-Cache-Control')) {
 			return $response->withHeader('Cache-Control', 'no-store')
 				->withHeader('CDN-Cache-Control', 'public, max-age=60')
 				->withHeader('Cloudflare-CDN-Cache-Control', 'public, max-age=60')

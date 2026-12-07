@@ -1017,6 +1017,18 @@ echo "Creating index : 'typeID' => 1 ... ";
 $prices->createIndex(['typeID' => 1], ['unique' => true]);
 echo "Done\n";
 
+// priceSnapshots: persistent date responses and item histories; no TTL.
+echo "\nCreating collection priceSnapshots ... ";
+$db->createCollection("priceSnapshots");
+$priceSnapshots = $db->getCollection('priceSnapshots');
+echo "Done\n";
+echo "Creating index : 'date' => 1 ... ";
+$priceSnapshots->createIndex(['date' => 1], ['unique' => true, 'partialFilterExpression' => ['date' => ['$exists' => true]]]);
+echo "Done\n";
+echo "Creating index : 'typeID' => 1 ... ";
+$priceSnapshots->createIndex(['typeID' => 1], ['unique' => true, 'partialFilterExpression' => ['typeID' => ['$exists' => true]]]);
+echo "Done\n";
+
 // queues
 echo "\nCreating collection queues ... ";
 $db->createCollection("queues");

@@ -20,7 +20,17 @@ function handler($request, $response, $args, $container) {
         $response->getBody()->write(json_encode(['error' => 'Date must be on or after 2003-01-01']));
         return $response->withStatus(400);
     }
-    if ($date > gmdate('Y-m-d')) {
+    $now = time();
+    if ($date === gmdate('Y-m-d', $now)) {
+        $maxAge = 86400 - ($now % 86400);
+        $response->getBody()->write(json_encode(['error' => 'Prices are only available for completed UTC dates']));
+        return $response->withStatus(404)
+                        ->withHeader('Cache-Control', "public, max-age=$maxAge")
+                        ->withHeader('CDN-Cache-Control', "public, max-age=$maxAge")
+                        ->withHeader('Cloudflare-CDN-Cache-Control', "public, max-age=$maxAge")
+                        ->withHeader('Expires', gmdate('D, d M Y H:i:s', $now + $maxAge) . ' GMT');
+    }
+    if ($date > gmdate('Y-m-d', $now)) {
         $response->getBody()->write(json_encode(['error' => 'Future dates are not allowed']));
         return $response->withStatus(400);
     }
