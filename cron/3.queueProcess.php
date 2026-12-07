@@ -1,6 +1,7 @@
 <?php
 
 use cvweiss\redistools\RedisTtlCounter;
+use cvweiss\redistools\RedisCache;
 
 require_once '../init.php';
 
@@ -266,6 +267,19 @@ while ($time >= time()) {
                 $sequence = 1 + ((int) $mdb->findField("killmails", "sequence", [], ['sequence' => -1]));
                 $kill['sequence'] = $sequence;
 
+                $relatedKill = null;
+                if ($kill['categoryID'] == 6 && !empty($victim['characterID'])) {
+                    $currentIsCapsule = $kill['vGroupID'] == 29;
+                    $relatedKill = $mdb->findDoc('killmails', [
+                        'involved' => ['$elemMatch' => ['isVictim' => true, 'characterID' => $victim['characterID']]],
+                        'killID' => $currentIsCapsule ? ['$gte' => $killID - 200, '$lt' => $killID] : ['$gt' => $killID, '$lte' => $killID + 200],
+                        'labels' => 'cat:6',
+                        'vGroupID' => $currentIsCapsule ? ['$ne' => 29] : 29,
+                        '$or' => [['relatedKillID' => ['$exists' => false]], ['relatedKillID' => $killID]],
+                    ], ['killID' => $currentIsCapsule ? -1 : 1]);
+                    if ($relatedKill != null) $kill['relatedKillID'] = $relatedKill['killID'];
+                }
+
                 $session = $mdb->getClient()->startSession();
                 try {
                     $session->startTransaction();
@@ -287,6 +301,15 @@ while ($time >= time()) {
                         $mdb->getCollection('ninetyDays')->bulkWrite([
                                 ['updateOne' => [$killFilter, ['$setOnInsert' => $kill], ['upsert' => true]]],
                         ], $bulkOptions);
+                    }
+
+                    if ($relatedKill != null) {
+                        foreach (['killmails', 'oneWeek', 'ninetyDays'] as $collection) {
+                            $mdb->getCollection($collection)->bulkWrite([
+                                ['updateOne' => [$killFilter, ['$set' => ['relatedKillID' => $relatedKill['killID']]]]],
+                                ['updateOne' => [['killID' => $relatedKill['killID']], ['$set' => ['relatedKillID' => $killID]]]],
+                            ], $bulkOptions);
+                        }
                     }
 
                     $mdb->getCollection('crestmails')->bulkWrite([
@@ -312,8 +335,12 @@ while ($time >= time()) {
                     } while ($tries > 0);
 
                     $killsLastHour->add($row['killID']);
-                    $redis->sadd("queueCacheTags", "kill:$killID");
-                    $redis->sadd("queueCacheUrls", "https://zkillboard.com/kill/$killID/");
+                    foreach ($relatedKill == null ? [$killID] : [$killID, $relatedKill['killID']] as $cacheKillID) {
+                        RedisCache::delete("zkb::detail:$cacheKillID");
+                        $redis->del("killmail_cache:$cacheKillID:", "killmail_cache:$cacheKillID:1");
+                        $redis->sadd("queueCacheTags", "kill:$cacheKillID");
+                        $redis->sadd("queueCacheUrls", "https://zkillboard.com/kill/$cacheKillID/");
+                    }
                     $queueInfo->push($killID);
                 } catch (Exception $exxx) {
                     if ($session->isInTransaction()) {

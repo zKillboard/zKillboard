@@ -179,27 +179,21 @@ $url = 'https://' . $_SERVER['SERVER_NAME'] . "/detail/$id/";
 
 $relatedShip = null;
 $currentIsCapsule = ($killdata['info']['vGroupID'] ?? 0) == 29;
-if ($currentIsCapsule) {
+if (!empty($killdata['info']['relatedKillID'])) {
+	$relatedKill = $mdb->findDoc('killmails', ['killID' => $killdata['info']['relatedKillID']]);
+} elseif ($currentIsCapsule) {
 	$query = ['$and' => [['involved' => ['$elemMatch' => ['isVictim' => true, 'characterID' => (int) @$killdata['victim']['characterID']]]], ['killID' => ['$gte' => ($id - 200)]], ['killID' => ['$lt' => $id]], ['labels' => 'cat:6'], ['vGroupID' => ['$ne' => 29]]]];
 	$relatedKill = $mdb->findDoc('killmails', $query);
-	if ($relatedKill) {
-		$relatedShip = [
-			'killID' => $relatedKill['killID'],
-			'shipTypeID' => $relatedKill['involved'][0]['shipTypeID'],
-			'zkb' => $relatedKill['zkb']
-			];
-	}
-}
-if ($relatedShip == null && !$currentIsCapsule) {
+} else {
 	$query = ['$and' => [['involved' => ['$elemMatch' => ['isVictim' => true, 'characterID' => (int) @$killdata['victim']['characterID']]]], ['killID' => ['$lte' => ($id + 200)]], ['killID' => ['$gt' => $id]], ['labels' => 'cat:6'], ['vGroupID' => 29]]];
 	$relatedKill = $mdb->findDoc('killmails', $query, ['killID' => 1]);
-	if ($relatedKill) {
-		$relatedShip = [
-			'killID' => $relatedKill['killID'], 
-			'shipTypeID' => $relatedKill['involved'][0]['shipTypeID'],
-			'zkb' => $relatedKill['zkb']
-			];
-	}
+}
+if ($relatedKill) {
+	$relatedShip = [
+		'killID' => $relatedKill['killID'],
+		'shipTypeID' => $relatedKill['involved'][0]['shipTypeID'],
+		'zkb' => $relatedKill['zkb']
+		];
 }
 Info::addInfo($relatedShip);
 $killdata['victim']['related'] = $relatedShip;
