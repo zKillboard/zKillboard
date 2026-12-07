@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /
+Allow: /robots.txt$
+Allow: /AGENTS.md$
+Allow: /history/
+Allow: /ephemeral/
