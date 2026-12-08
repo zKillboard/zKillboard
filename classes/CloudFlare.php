@@ -95,6 +95,7 @@ class CloudFlare
             try {
                 return $r2->putObject($params)->toArray();
             } catch (AwsException | RequestException $e) {
+Util::out("error");
                 $status = $e instanceof AwsException
                     ? $e->getStatusCode()
                     : ($e->getResponse() ? $e->getResponse()->getStatusCode() : null);
