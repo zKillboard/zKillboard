@@ -54,7 +54,7 @@ class CloudFlare
     }
 
     /**
-     * Upload an array as JSON to Cloudflare R2 (no temp file)
+     * Upload an array as gzip-compressed JSON to Cloudflare R2 (no temp file)
      */
     public static function r2sendArray(
             S3Client $r2,
@@ -73,11 +73,17 @@ class CloudFlare
                     );
         }
 
+        $body = gzencode($body, 9);
+        if ($body === false) {
+            throw new RuntimeException('Gzip encode failed');
+        }
+
         $params = array_merge([
                 'Bucket'      => $bucket,
                 'Key'         => $remoteKey,
                 'Body'        => $body,
                 'ContentType' => 'application/json',
+                'ContentEncoding' => 'gzip',
         ], $options);
 
         return self::r2putObject($r2, $params);
