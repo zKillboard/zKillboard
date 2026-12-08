@@ -8,17 +8,20 @@ if (!(@$pollR2Z2 ?? false)) {
 
 $r2z2 = "https://r2z2.zkillboard.com";
 
-$options = array(
-    'http' => array(
-        'method' => 'GET',
-        'user_agent' => "zkill r2z2 fetcher"
-    )
-);
-$context = stream_context_create($options);
+$ch = curl_init();
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_ENCODING => '',
+    CURLOPT_USERAGENT => "zkill r2z2 fetcher",
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_FAILONERROR => true,
+    CURLOPT_TIMEOUT => 60
+]);
 
 $latestSequenceFetched = $kvc->get("r2z2LatestSequenceFetched");
 if (!$latestSequenceFetched) {
-	$raw = @file_get_contents("$r2z2/ephemeral/sequence.json", false, $context);
+	curl_setopt($ch, CURLOPT_URL, "$r2z2/ephemeral/sequence.json");
+	$raw = curl_exec($ch);
 	$json = json_decode($raw, true);
 	if (isset($json['sequence'])) {
 		$latestSequenceFetched = $json['sequence'];
@@ -35,7 +38,8 @@ $minute = date("Hi");
 while (date("Hi") == $minute) {
 	$latestSequenceFetched++;
 	$now = time();
-	$raw = @file_get_contents("$r2z2/ephemeral/$latestSequenceFetched.json", false, $context);
+	curl_setopt($ch, CURLOPT_URL, "$r2z2/ephemeral/$latestSequenceFetched.json");
+	$raw = curl_exec($ch);
 	$json = json_decode($raw, true);
 	if (isset($json['killmail_id'])) {
 		$killID = $json['killmail_id'];
