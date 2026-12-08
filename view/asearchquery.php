@@ -248,13 +248,19 @@ function handler($request, $response, $args, $container) {
 
 function handleAsearchJob($response, $container, $cacheTag, $job, $labelGroupMaps)
 {
-	global $redis;
+	global $redis, $kvc;
 
 	$key = $job['key'];
 	$queryType = $job['queryType'];
 	$cacheTime = (int) ($job['cacheTime'] ?? 300);
 
-	if (!isAsearchJsonResult($queryType)) {
+	if (!empty($job['monthly'])) {
+		$jsoned = $kvc->get($key);
+		if ($jsoned !== null) {
+			$response->getBody()->write($jsoned);
+			return withAsearchCacheHeaders($response, $cacheTime)->withHeader('Content-Type', 'application/json; charset=utf-8')->withHeader('Cache-Tag', $cacheTag);
+		}
+	} else if (!isAsearchJsonResult($queryType)) {
 		$rendered = $redis->get("$queryType:$key");
 		if ($rendered !== false && $rendered !== null && trim($rendered) !== "") {
 			$response->getBody()->write($rendered);
@@ -267,7 +273,10 @@ function handleAsearchJob($response, $container, $cacheTag, $job, $labelGroupMap
 	do {
 		$rawResult = $redis->get("$key:result");
 		if ($rawResult !== false && $rawResult !== null) {
+			if (!empty($job['monthly'])) $rawResult = $kvc->get("$key:result");
+			if ($rawResult === null) return renderAsearchProcessing($response, $cacheTag, $queryType);
 			$result = unserialize($rawResult);
+			if (!empty($job['monthly'])) $kvc->del("$key:result");
 			$redis->del("$key:result");
 			$redis->del($key);
 			if ($result === null) return renderAsearchProcessing($response, $cacheTag, $queryType);
@@ -281,7 +290,7 @@ function handleAsearchJob($response, $container, $cacheTag, $job, $labelGroupMap
 		}
 	} while ($ret == "PROCESSING");
 
-	if ($ret != "") {
+	if ($ret != "" && empty($job['monthly'])) {
 		$response->getBody()->write($ret);
 		return withAsearchCacheHeaders($response, $cacheTime)->withHeader('Content-Type', 'application/json; charset=utf-8')->withHeader('Cache-Tag', $cacheTag);
     }
@@ -295,7 +304,10 @@ function handleAsearchJob($response, $container, $cacheTag, $job, $labelGroupMap
 		usleep(100000);
 		$rawResult = $redis->get("$key:result");
 		if ($rawResult !== false && $rawResult !== null) {
+			if (!empty($job['monthly'])) $rawResult = $kvc->get("$key:result");
+			if ($rawResult === null) return renderAsearchProcessing($response, $cacheTag, $queryType);
 			$result = unserialize($rawResult);
+			if (!empty($job['monthly'])) $kvc->del("$key:result");
 			$redis->del("$key:result");
 			$redis->del($key);
 			if ($result === null) return renderAsearchProcessing($response, $cacheTag, $queryType);
@@ -334,7 +346,7 @@ function renderAsearchProcessing($response, $cacheTag, $queryType)
 
 function renderAsearchResult($response, $container, $cacheTag, $job, $result, $labelGroupMaps)
 {
-	global $redis;
+	global $redis, $kvc;
 	if (!empty($job['monthly'])) {
 		if ($job['queryType'] == 'labels') {
 			foreach ($result as $i => $labelGroup) {
@@ -349,7 +361,7 @@ function renderAsearchResult($response, $container, $cacheTag, $job, $result, $l
 			}
 		}
 		$jsoned = json_encode($result);
-		if ($job['queryType'] != 'distincts' || !empty($job['historical'])) $redis->setex($job['key'], !empty($job['historical']) ? 86400 : min((int) ($job['cacheTime'] ?? 300), 900), $jsoned);
+		if ($job['queryType'] != 'distincts' || !empty($job['historical'])) $kvc->setex($job['key'], !empty($job['historical']) ? 86400 : min((int) ($job['cacheTime'] ?? 300), 900), $jsoned);
 		$response->getBody()->write($jsoned);
 		return withAsearchCacheHeaders($response, (int) ($job['cacheTime'] ?? 300))->withHeader('Content-Type', 'application/json; charset=utf-8')->withHeader('Cache-Tag', $cacheTag);
 	}

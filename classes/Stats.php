@@ -66,12 +66,19 @@ class Stats
      */
     public static function getTop($groupByColumn, $parameters = array(), $cacheOverride = false, $addInfo = true, $sortBy = 'kills')
     {
-        global $mdb, $longQueryMS;
+        global $mdb, $longQueryMS, $kvc;
 
         $sortBy = $sortBy == 'isk' ? 'isk' : 'kills';
         $hashKey = "Stats::getTop:$groupByColumn:$sortBy:".serialize($parameters);
-        $result = RedisCache::get($hashKey);
+        $cacheTime = (int) ($parameters['cacheTime'] ?? 900);
+        if ($cacheTime > 900) {
+            $cached = $kvc->get($hashKey);
+            $result = $cached === null ? null : unserialize($cached);
+        } else {
+            $result = RedisCache::get($hashKey);
+        }
         if ($cacheOverride == false && is_array($result)) {
+            if ($addInfo) Info::addInfo($result);
             return $result;
         }
 
@@ -153,9 +160,10 @@ class Stats
 
         $result = Util::removeDQed($result, $groupByColumn, $parameters['limit'] / 5);
 
-        if ($addInfo) Info::addInfo($result);
-        RedisCache::set($hashKey, $result, isset($parameters['cacheTime']) ? $parameters['cacheTime'] : 900);
+        if ($cacheTime > 900) $kvc->setex($hashKey, $cacheTime, serialize($result));
+        else RedisCache::set($hashKey, $result, $cacheTime);
 
+        if ($addInfo) Info::addInfo($result);
         return $result;
     }
 
@@ -234,12 +242,17 @@ class Stats
     // Collect active PVP stats
     public static function getActivePvpStats($parameters, $cacheOverride = null)
     {
-        global $mdb;
+        global $mdb, $kvc;
 
         $parameters['npc'] = false;
         $key = 'stats:activepvp:'.serialize($parameters);
-        $activePvP = ($cacheOverride == null) ? RedisCache::get($key) : null;
-        if ($activePvP != null) {
+        $cacheTime = ($cacheOverride == null) ? 80000 : $cacheOverride;
+        $activePvP = null;
+        if ($cacheOverride == null) {
+            $cached = $kvc->get($key);
+            $activePvP = $cached === null ? null : unserialize($cached);
+        }
+        if (is_array($activePvP)) {
             return $activePvP;
         }
 
@@ -271,7 +284,8 @@ class Stats
             $activePvP['kills'] = ['type' => 'Total Kills', 'count' => $killCount];
         }
 
-        RedisCache::set($key, $activePvP, (($cacheOverride == null) ? 80000 : $cacheOverride));
+        if ($cacheTime > 900) $kvc->setex($key, $cacheTime, serialize($activePvP));
+        else RedisCache::set($key, $activePvP, $cacheTime);
 
         return $activePvP;
     }

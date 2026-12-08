@@ -35,8 +35,9 @@ function handler($request, $response, $args, $container) {
     asort($parameters);
 
     $key = md5(json_encode($parameters));
+    $resultKey = "zkb:api:result:$key";
 
-    $return = $redis->get("zkb:api:result:$key");
+    $return = $redis->get($resultKey);
     if ($return == null || $return == "") {
         if ($redis->set("zkb:api:status:$key", "PENDING", ['nx', 'ex' => 60])) {
             $redis->setex("zkb:api:params:$key", 61, serialize($parameters));
@@ -44,7 +45,7 @@ function handler($request, $response, $args, $container) {
         }
     
         while ($redis->get("zkb:api:status:$key") == "PENDING") usleep(100000);
-        $return = $redis->get("zkb:api:result:$key");
+        $return = $redis->get($resultKey);
     }
 
     $return = $return ? unserialize($return) : false;
@@ -102,5 +103,7 @@ function handler($request, $response, $args, $container) {
         $error = ['error' => $ex->getMessage()];
         $response->getBody()->write(json_encode($error));
         return $response->withHeader('Content-Type', 'application/json; charset=utf-8')->withHeader('Cache-Tag', 'www,api,error');
+    } finally {
+        if (isset($resultKey)) $redis->expire($resultKey, 60);
     }
 }

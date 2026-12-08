@@ -36,7 +36,12 @@ while ($minute == date('Hi')) {
         $result = AdvancedSearch::runQueuedQuery($job);
 
         if ($redis->ping() != 1) connectRedis();
-        $redis->setex("$key:result", (int) ($job['cacheTime'] ?? 900), serialize($result));
+        if (!empty($job['monthly'])) {
+            $kvc->setex("$key:result", (int) ($job['cacheTime'] ?? 900), serialize($result));
+            $redis->setex("$key:result", (int) ($job['cacheTime'] ?? 900), 'READY');
+        } else {
+            $redis->setex("$key:result", (int) ($job['cacheTime'] ?? 900), serialize($result));
+        }
         $redis->del("$key:params");
         $redis->del($key);
     } catch (Exception $e) {
