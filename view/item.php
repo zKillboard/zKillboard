@@ -24,13 +24,14 @@ function handler($request, $response, $args, $container) {
 
     $info['attributes'] = array();
 
-    //$info['market'] = Db::query('select * from zz_item_price_lookup where typeID = :typeID order by priceDate desc limit 30', array(':typeID' => $id));
-    $market = $mdb->findDoc('prices', ['typeID' => $id]);
-    if ($market == null) {
-        $market = [];
-    }
+    $snapshot = $mdb->getCollection('priceSnapshots')->findOne(
+        ['typeID' => $id],
+        ['projection' => ['_id' => 0, 'prices' => 1]]
+    );
+    $market = $mdb->findDoc('prices', ['typeID' => $id]) ?? [];
     unset($market['typeID']);
     unset($market['_id']);
+    $market = ($snapshot['prices'] ?? []) + $market;
     krsort($market);
     $market = array_slice($market, 0, 30);
     $info['market'] = $market;

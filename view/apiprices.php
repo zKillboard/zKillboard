@@ -9,10 +9,15 @@ function handler($request, $response, $args, $container) {
     $response = $response->withHeader('Access-Control-Allow-Origin', '*')
                         ->withHeader('Access-Control-Allow-Methods', 'GET');
     
-    $row = $mdb->findDoc("prices", ['typeID' => (int) $id]);
+    $snapshot = $mdb->getCollection('priceSnapshots')->findOne(
+        ['typeID' => (int) $id],
+        ['projection' => ['_id' => 0, 'prices' => 1]]
+    );
+    $row = $mdb->findDoc("prices", ['typeID' => (int) $id]) ?? [];
     unset($row['_id']);
+    $row = ($snapshot['prices'] ?? []) + $row;
     $row['currentPrice'] = (float) Price::getItemPrice((int) $id, null);
-    
+
     $queryParams = $request->getQueryParams();
     
     if (isset($queryParams['callback']) && Util::isValidCallback($queryParams['callback'])) {

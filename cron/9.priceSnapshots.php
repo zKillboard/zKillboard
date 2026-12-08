@@ -58,7 +58,6 @@ foreach ($dates as $date) {
         $price = (float) Price::getItemPrice($typeID, "$date 12:00", false, true);
         if ($price > 0.01) $prices[$typeID] = $price;
     }
-    $json = json_encode((object) $prices, JSON_THROW_ON_ERROR);
 
     // Both lookup directions commit together; failed writes leave neither half published.
     $session = $mdb->getClient()->startSession();
@@ -73,10 +72,11 @@ foreach ($dates as $date) {
             }
         }
         if ($operations) $collection->bulkWrite($operations, ['ordered' => false, 'session' => $session]);
-        $collection->updateOne(['date' => $date], ['$set' => [
-            'json' => $json,
+        $collection->replaceOne(['date' => $date], [
+            'date' => $date,
+            'prices' => (object) $prices,
             'updated' => time(),
-        ]], ['upsert' => true, 'session' => $session]);
+        ], ['upsert' => true, 'session' => $session]);
         $session->commitTransaction();
     } catch (Throwable $ex) {
         if ($session->isInTransaction()) $session->abortTransaction();

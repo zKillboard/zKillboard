@@ -36,6 +36,10 @@ function handler($request, $response, $args, $container) {
     }
 
     $cacheKey = "zkb:api:prices:date:$date";
+    $snapshot = $mdb->getCollection('priceSnapshots')->findOne(
+        ['date' => $date],
+        ['projection' => ['_id' => 0, 'prices' => 1]]
+    );
     $json = $redis->get($cacheKey);
     if ($json === false) {
         // Most prices are found within a month. Project only those dates first.
@@ -104,6 +108,13 @@ function handler($request, $response, $args, $container) {
         ksort($prices, SORT_NUMERIC);
         $json = json_encode((object) $prices);
         $redis->setex($cacheKey, 3600, $json);
+    }
+
+    // Keep the legacy result cached separately so newly built snapshots win immediately.
+    if (isset($snapshot['prices'])) {
+        $prices = $snapshot['prices'] + json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        ksort($prices, SORT_NUMERIC);
+        $json = json_encode((object) $prices);
     }
 
     $queryParams = $request->getQueryParams();

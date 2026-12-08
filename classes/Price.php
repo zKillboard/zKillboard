@@ -27,12 +27,21 @@ class Price
         global $mdb, $redis, $esiServer;
         $typeID = (int) $typeID;
 
-        $categoryID = Info::getInfoField("typeID", $typeID, "categoryID");
-        if ($categoryID == 91) return 0.01; // Skins are worth nothing
-
         if ($kmDate == null) {
             $kmDate = date('Y-m-d H:i');
         }
+        $date = date('Y-m-d', strtotime($kmDate) - 3601); // Preserve the existing pricing day.
+        // Recalculation (including snapshot generation) must use the original method.
+        if (!$recalc) {
+            $snapshot = $mdb->getCollection('priceSnapshots')->findOne(
+                ['typeID' => $typeID],
+                ['projection' => ['_id' => 0, "prices.$date" => 1]]
+            );
+            if (isset($snapshot['prices'][$date])) return (float) $snapshot['prices'][$date];
+        }
+
+        $categoryID = Info::getInfoField("typeID", $typeID, "categoryID");
+        if ($categoryID == 91) return 0.01; // Skins are worth nothing
 
         $price = static::getFixedPrice($typeID, $kmDate);
         if ($price !== null) {
@@ -60,7 +69,6 @@ class Price
         }
 
         // Have we already determined the price for this item at this date?
-        $date = date('Y-m-d', strtotime($kmDate) - 3601); // Back one hour because of CREST cache
         $priceKey = "tq:prices:$date";
         $price = $redis->hGet($priceKey, $typeID);
         if ($price != null && $recalc == false) {
