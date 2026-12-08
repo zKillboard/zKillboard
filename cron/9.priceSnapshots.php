@@ -1,10 +1,10 @@
 <?php
 
-$stopAt = microtime(true) + 60;
 require_once __DIR__ . '/../init.php';
 
 // Populate the static store before switching any readers to it.
 // cron.sh holds this script's flock; use the same lock for manual rebuilds.
+$now = date('Hi');
 $today = gmdate('Y-m-d');
 $collection = $mdb->getCollection('priceSnapshots');
 $dates = [];
@@ -50,8 +50,7 @@ ksort($typeIDs, SORT_NUMERIC);
 
 foreach ($dates as $date) {
     // Check between dates so a day's calculations and transaction finish together.
-    if (microtime(true) >= $stopAt) {
-        Util::out("Time budget reached; next date: $date");
+    if (date('Hi') != $now) {
         break;
     }
     $prices = [];
