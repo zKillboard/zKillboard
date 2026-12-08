@@ -2,7 +2,7 @@
 
 require_once "../init.php";
 
-if (date("Hi") != 1000) exit(); 
+if (date("Hi") != 500) exit();  // 05:00 UTC
 
 $modified = 0;
 
@@ -12,7 +12,7 @@ $pipeline = [
     ['$match' => [ 'count' => ['$gte' => 3] ]],
     ['$sort' => [ 'count' => -1 ]]
 ];
-$coll = $mdb->getCollection("oneWeek");
+$coll = $mdb->getCollection("ninetyDays");
 
 $cursor = $coll->aggregate($pipeline, ['cursor' => ['batchSize' => 1000], 'allowDiskUse' => true, 'noCursorTimeout' => true]);
 foreach ($cursor as $doc) {
