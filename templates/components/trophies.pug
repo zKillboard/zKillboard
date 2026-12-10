@@ -91,7 +91,7 @@ div
           h4.text-center.mt-2.mb-2= 'Showcase: The First (' . count($records['firstKills'] ?? []) . ')'
           .row.gy-1.first-kills
             each $first, $i in $records['firstKills']
-              .col-6.col-sm-4.col-lg-2.text-center(class=($i >= 6 ? 'collapse d-sm-block first-kills-more' : ''))
+              .col-6.col-sm-4.col-lg-2.text-center(class=($i >= 4 ? 'collapse d-sm-block first-kills-more' : ''))
                 .text-truncate
                   a(href=('/kill/' . $first['killID'] . '/') title=$first['name'])= $first['name']
                 - $field = ['shipTypeID' => $first['shipTypeID'], 'shipName' => $first['name'], 'pip' => $first['pip'] ?? ''];
@@ -102,8 +102,9 @@ div
                 include image_ship.pug
                 .small.mb-1
                   a(href=('/kill/' . $first['killID'] . '/'))= gmdate('Y-m-d H:i', $first['time'])
-          if (count($records['firstKills']) > 6)
-            button.btn.btn-sm.btn-secondary.w-100.mt-2.d-sm-none(type="button" data-bs-toggle="collapse" data-bs-target=".first-kills-more" aria-expanded="false")= 'Show all ' . count($records['firstKills'])
+          if (count($records['firstKills']) > 4)
+            .text-center.mt-2.d-sm-none
+              button.btn.btn-sm.btn-primary(type="button" data-bs-toggle="collapse" data-bs-target=".first-kills-more" aria-expanded="false")= 'The Rest (' . (count($records['firstKills']) - 4) . ')'
           - $shipImageLinkOverride = 0;
       p.small.text-body-secondary.mt-2= 'Last calculated: ' . gmdate('Y-m-d H:i', $records['updated']) . ' UTC'
   if (!empty($extra['trophies']))

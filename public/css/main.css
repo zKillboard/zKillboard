@@ -1153,10 +1153,6 @@ td.centered {
 		height: auto !important;
 		aspect-ratio: 1;
 	}
-
-	.zkb-compact .first-kills-more:nth-child(-n+12) {
-		display: block;
-	}
 }
 
 .pointer {
