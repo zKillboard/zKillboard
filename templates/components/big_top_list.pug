@@ -1,5 +1,9 @@
 if (!empty($topSet))
-  .container-fluid.px-0.mb-3
+  - $bigTopListIndex = ($bigTopListIndex ?? 0) + 1;
+  - $phoneLimit = $topPhoneLimit ?? 0;
+  - $topCount = $phoneLimit > 0 ? count(array_filter($topSet, fn($d) => is_array($d) && isset($d['victim']))) : 0;
+  - $shown = 0;
+  .container-fluid.px-0.mb-3.overflow-hidden
     h2.h4.text-center.mt-2.mb-2= $topSet['title'] ?? ($topTitle ?? '')
     .row.gy-1
       each $data in $topSet
@@ -11,7 +15,8 @@ if (!empty($topSet))
           - $totalValue = $data['zkb']['totalValue'] ?? 0;
           - $detailHref = '/kill/' . $killID . '/';
           - $detailTitle = $data['highlightName'] ?? ('Detail for ' . $killID);
-          .col-6.col-sm-4.col-lg-2.text-center
+          - $shown++;
+          .col-6.col-sm-4.col-lg-2.text-center(class=($phoneLimit > 0 && $shown > $phoneLimit ? 'collapse d-sm-block big-top-more-' . $bigTopListIndex : ''))
             .text-truncate
               if ($killID > 0)
                 a(href=$detailHref rel="tooltip" title=$detailTitle)= $shipName
@@ -33,3 +38,6 @@ if (!empty($topSet))
                 a(href=('/character/' . ($field['characterID'] ?? 0) . '/') title=($field['characterName'] ?? ''))= $field['characterName'] ?? ''
               else
                 a(href=('/corporation/' . ($field['corporationID'] ?? 0) . '/') title=($field['corporationName'] ?? ''))= $field['corporationName'] ?? ''
+    if ($phoneLimit > 0 && $topCount > $phoneLimit)
+      .text-center.mt-2.d-sm-none
+        button.btn.btn-sm.btn-primary(type="button" data-bs-toggle="collapse" data-bs-target=('.big-top-more-' . $bigTopListIndex) aria-expanded="false")= 'The Rest (' . ($topCount - $phoneLimit) . ')'
