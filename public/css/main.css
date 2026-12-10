@@ -1076,7 +1076,7 @@ td.centered {
 		grid-template-areas: "a b d f" "a c e g";
 		column-gap: 0.5rem;
 		padding: 0.5rem 0.15rem;
-		border-bottom: 1px solid var(--bs-border-color);
+		border-bottom: 1px solid var(--bs-table-border-color);
 	}
 
 	#statsbox tr > * {
