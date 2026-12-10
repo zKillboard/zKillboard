@@ -91,6 +91,7 @@
                       - $label = is_object($label) ? (array) $label : $label;
                       - $backgroundcolor = ($backgroundcolor == '#550404') ? '#003c00' : '#550404';
                       .progress-bar.text-white(role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style=('width: ' . ($label['ratio'] ?? 0) . '%; background-color: ' . $backgroundcolor . ';'))= ($label['label'] ?? '') . ' ' . number_format((float) ($label['ratio'] ?? 0), 0) . '%'
+                  span.red Gangs
                   span.float-end.green
                     if (!empty($statisticsData['soloKills']))
                       = number_format((float) $statisticsData['soloKills'], 0) . ' '

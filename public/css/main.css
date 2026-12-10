@@ -1003,6 +1003,10 @@ td.centered {
 	white-space: nowrap;
 }
 
+#statsbox th small {
+	line-height: 0;
+}
+
 .stat-range-tabs {
 	max-width: 360px;
 }
@@ -1090,7 +1094,7 @@ td.centered {
 	#statsbox tr > :nth-child(4) { grid-area: d; }
 	#statsbox tr > :nth-child(5) { grid-area: e; font-size: 0.8em; opacity: 0.75; }
 	#statsbox tr > :nth-child(6) { grid-area: f; }
-	#statsbox tr > :nth-child(7) { grid-area: g; font-size: 0.85em; }
+	#statsbox tr > :nth-child(7) { grid-area: g; font-size: 0.8em; }
 
 	#statsbox td[colspan] {
 		grid-column: 1 / -1;
