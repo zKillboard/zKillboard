@@ -1,4 +1,105 @@
 div
+  - $records = $extra['personalRecords'] ?? [];
+  if (!empty($records))
+    section.mb-4(aria-labelledby="personal-records-title")
+      h3.mt-0.mx-0.mb-3#personal-records-title Personal Records
+      - $recordIndex = 0;
+      .row.gx-3.gy-4
+        each $label, $recordType in ['biggestSolo' => 'Biggest Solo Kill', 'biggestKill' => 'Biggest Kill', 'biggestLoss' => 'Biggest Loss', 'mostExpensivePod' => 'Most Expensive Pod']
+          if (!empty($records[$recordType]))
+            if ($recordIndex > 0)
+              .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+                hr.my-0.opacity-10
+            - $recordIndex++;
+            .col-12.col-sm-6.col-lg-3.text-center
+              h5.mt-0.mx-0.mb-2= $label
+              - $record = $records[$recordType];
+              - $field = ['shipTypeID' => $record['shipTypeID'] ?? 0, 'shipName' => $record['name'] ?? '', 'pip' => $record['pip'] ?? ''];
+              - $shipImageLinkOverride = $record['killID'];
+              - $imageSize = 128;
+              - $resizeImage = 128;
+              - $isPullLeft = false;
+              .text-truncate
+                a(href=('/kill/' . $record['killID'] . '/'))= $field['shipName']
+              include image_ship.pug
+              div
+                a.fs-5.fw-semibold.text-decoration-none(href=('/kill/' . $record['killID'] . '/') title=(number_format($record['value'], 2) . ' ISK'))= $formatIsk($record['value']) . ' ISK'
+              .small.text-body-secondary= gmdate('Y-m-d H:i', $record['time']) . ' UTC'
+        - $shipImageLinkOverride = 0;
+        each $label, $recordType in ['mostActiveDay' => 'Most Active Day', 'mostKillsDay' => 'Most Kills in a Day', 'mostIskDay' => 'Most ISK Destroyed in a Day', 'mostSoloDay' => 'Most Solo Kills in a Day', 'mostSystemsDay' => 'Most Systems in a Day']
+          if (!empty($records[$recordType]))
+            if ($recordIndex > 0)
+              .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+                hr.my-0.opacity-10
+            - $recordIndex++;
+            .col-12.col-sm-6.col-lg-3.text-center
+              h5.mt-0.mx-0.mb-2= $label
+              - $day = $records[$recordType];
+              - $daySearch = ['buttons' => ['togglefilters', 'custom', 'attackers-and', 'either-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'dtstart' => $day['day'] . 'T00:00', 'dtend' => $day['day'] . 'T23:59', ($recordType == 'mostActiveDay' ? 'neutrals' : 'attackers') => [['type' => 'characterID', 'id' => (string) $id]]];
+              - if ($recordType == 'mostSoloDay') $daySearch['buttons'][] = 'label-solo';
+              - $dayHref = '/asearch/#' . rawurlencode(json_encode($daySearch, JSON_UNESCAPED_SLASHES));
+              a.d-inline-flex.align-items-center.justify-content-center.text-decoration-none(href=$dayHref aria-label=$label style="width: 128px; height: 128px;")
+                if ($recordType == 'mostIskDay')
+                  img.eveimage.img-rounded(src="/img/icons/52996_64.png" width="128" height="128" alt="InterStellar Kredits (ISK)" loading="lazy" decoding="async")
+                else
+                  span.fas.display-1(aria-hidden="true" class=(['mostActiveDay' => 'fa-calendar', 'mostKillsDay' => 'fa-crosshairs', 'mostSoloDay' => 'fa-user', 'mostSystemsDay' => 'fa-globe'][$recordType]))
+              div
+                a.fs-5.fw-semibold.text-decoration-none(href=$dayHref)= ($recordType == 'mostIskDay' ? $formatIsk($day['count']) . ' ISK' : number_format($day['count']) . ($recordType == 'mostActiveDay' ? ' killmails' : ($recordType == 'mostSystemsDay' ? ' systems' : ' kills')))
+              .small.mt-1
+                span.text-body-secondary= $day['day'] . ' UTC'
+                if ($recordType == 'mostActiveDay')
+                  span.text-body-secondary= ' · Kills + losses'
+        each $label, $recordType in ['longestStreak' => 'Longest Active Day Streak', 'longestKillingStreak' => 'Longest Killing Streak']
+          if (!empty($records[$recordType]))
+            if ($recordIndex > 0)
+              .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+                hr.my-0.opacity-10
+            - $recordIndex++;
+            .col-12.col-sm-6.col-lg-3.text-center
+              h5.mt-0.mx-0.mb-2= $label
+              - $streak = $records[$recordType];
+              - $streakSearch = ['buttons' => ['togglefilters', 'custom', 'attackers-and', 'either-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'dtstart' => $streak['start'] . 'T00:00', 'dtend' => $streak['end'] . 'T23:59', ($recordType == 'longestKillingStreak' ? 'attackers' : 'neutrals') => [['type' => 'characterID', 'id' => (string) $id]]];
+              - $streakHref = '/asearch/#' . rawurlencode(json_encode($streakSearch, JSON_UNESCAPED_SLASHES));
+              a.d-inline-flex.align-items-center.justify-content-center.text-decoration-none(href=$streakHref aria-label=$label style="width: 128px; height: 128px;")
+                span.fas.fa-fire.display-1(aria-hidden="true")
+              div
+                a.fs-5.fw-semibold.text-decoration-none(href=$streakHref)= number_format($streak['days']) . ($streak['days'] == 1 ? ' day' : ' days')
+              .small.mt-1
+                span.text-body-secondary= $streak['start'] . ' – ' . $streak['end'] . ' UTC'
+        if (!empty($records['favoriteHuntingGround']))
+          if ($recordIndex > 0)
+            .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+              hr.my-0.opacity-10
+          .col-12.col-sm-6.col-lg-3.text-center
+            h5.mt-0.mx-0.mb-2 Favorite Hunting Ground
+            - $ground = $records['favoriteHuntingGround'];
+            - $groundSearch = ['buttons' => ['togglefilters', 'alltime', 'attackers-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'attackers' => [['type' => 'characterID', 'id' => (string) $id]], 'location' => [['type' => 'solarSystemID', 'id' => (string) $ground['solarSystemID']]]];
+            - $groundHref = '/asearch/#' . rawurlencode(json_encode($groundSearch, JSON_UNESCAPED_SLASHES));
+            a.d-inline-flex.align-items-center.justify-content-center.text-decoration-none(href=$groundHref aria-label="Favorite Hunting Ground" style="width: 128px; height: 128px;")
+              span.fas.fa-map-marker-alt.display-1(aria-hidden="true")
+            div
+              a.fs-5.fw-semibold.text-decoration-none(href=$groundHref)= number_format($ground['count']) . ' kills'
+            .small.text-truncate.mt-1
+              a(href=('/system/' . $ground['solarSystemID'] . '/'))= $ground['name']
+      if (!empty($records['firstKills']))
+        hr.my-4.opacity-10
+        .container-fluid.px-0.mt-3.mb-3
+          h4.text-center.mt-2.mb-2= 'Showcase: The First (' . count($records['firstKills'] ?? []) . ')'
+          .row.gy-1
+            each $first in $records['firstKills']
+              .col-6.col-sm-4.col-lg-2.text-center
+                .text-truncate
+                  a(href=('/kill/' . $first['killID'] . '/') title=$first['name'])= $first['name']
+                - $field = ['shipTypeID' => $first['shipTypeID'], 'shipName' => $first['name'], 'pip' => $first['pip'] ?? ''];
+                - $shipImageLinkOverride = $first['killID'];
+                - $imageSize = 128;
+                - $resizeImage = 128;
+                - $isPullLeft = false;
+                include image_ship.pug
+                .small.mb-1
+                  a(href=('/kill/' . $first['killID'] . '/'))= gmdate('Y-m-d H:i', $first['time'])
+          - $shipImageLinkOverride = 0;
+      p.small.text-body-secondary.mt-2= 'Last calculated: ' . gmdate('Y-m-d H:i', $records['updated']) . ' UTC'
   if (!empty($extra['trophies']))
     - $trophies = is_object($extra['trophies']) ? (array) $extra['trophies'] : $extra['trophies'];
     - $levelCount = (int) ($trophies['levelCount'] ?? 0);

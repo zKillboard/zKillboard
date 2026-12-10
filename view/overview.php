@@ -507,6 +507,10 @@ function handler($request, $response, $args, $container)
 		$trophyDoc = $mdb->findDoc('trophies', ['id' => (int) $id], [], $includes);
 		$storedTrophies = $trophyDoc ? $trophyDoc['trophies'] : null;
 		if ($pageType == 'trophies') {
+			$extra['personalRecords'] = $trophyDoc['personalRecords'] ?? [];
+			if (!empty($extra['personalRecords']['firstKills'])) {
+				usort($extra['personalRecords']['firstKills'], fn($a, $b) => strcasecmp($a['name'], $b['name']) ?: $a['shipTypeID'] <=> $b['shipTypeID']);
+			}
 			$extra['trophies'] = $storedTrophies ?: Trophies::getTrophies($id);
 			$extra['trophyCalculation'] = [
 				'updated' => (int) ($storedTrophies['calcTrophies_updated'] ?? 0),
