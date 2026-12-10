@@ -1159,6 +1159,14 @@ td.centered {
 		height: auto !important;
 		aspect-ratio: 1;
 	}
+
+	/* .pip scales from the inline --sizei (128); size it from the shrunken image instead (15px per 64px) */
+	.zkb-compact :is(.personal-records, .first-kills) .pip {
+		transform: none;
+		width: calc(15 / 64 * 100%);
+		height: auto;
+		aspect-ratio: 1;
+	}
 }
 
 .pointer {
