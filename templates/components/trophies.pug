@@ -2,16 +2,20 @@ div
   - $records = $extra['personalRecords'] ?? [];
   if (!empty($records))
     section.mb-4(aria-labelledby="personal-records-title")
-      h3.mt-0.mx-0.mb-3#personal-records-title Personal Records
+      .d-flex.align-items-center.justify-content-between.mb-3
+        h3.m-0#personal-records-title Personal Records
+        .form-check.form-switch.d-sm-none.mb-0
+          input#compactView.form-check-input(type="checkbox" role="switch")
+          label.form-check-label(for="compactView") Compact
       - $recordIndex = 0;
-      .row.gx-3.gy-4
+      .row.gx-3.gy-4.personal-records
         each $label, $recordType in ['biggestSolo' => 'Biggest Solo Kill', 'biggestKill' => 'Biggest Kill', 'biggestLoss' => 'Biggest Loss', 'mostExpensivePod' => 'Most Expensive Pod']
           if (!empty($records[$recordType]))
-            if ($recordIndex > 0)
-              .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+            if ($recordIndex > 0 && $recordIndex % 2 == 0)
+              .col-12(class=($recordIndex % 4 == 0 ? '' : 'd-lg-none'))
                 hr.my-0.opacity-10
             - $recordIndex++;
-            .col-12.col-sm-6.col-lg-3.text-center
+            .col-6.col-lg-3.text-center
               h5.mt-0.mx-0.mb-2= $label
               - $record = $records[$recordType];
               - $field = ['shipTypeID' => $record['shipTypeID'] ?? 0, 'shipName' => $record['name'] ?? '', 'pip' => $record['pip'] ?? ''];
@@ -28,11 +32,11 @@ div
         - $shipImageLinkOverride = 0;
         each $label, $recordType in ['mostActiveDay' => 'Most Active Day', 'mostKillsDay' => 'Most Kills in a Day', 'mostIskDay' => 'Most ISK Destroyed in a Day', 'mostSoloDay' => 'Most Solo Kills in a Day', 'mostSystemsDay' => 'Most Systems in a Day']
           if (!empty($records[$recordType]))
-            if ($recordIndex > 0)
-              .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+            if ($recordIndex > 0 && $recordIndex % 2 == 0)
+              .col-12(class=($recordIndex % 4 == 0 ? '' : 'd-lg-none'))
                 hr.my-0.opacity-10
             - $recordIndex++;
-            .col-12.col-sm-6.col-lg-3.text-center
+            .col-6.col-lg-3.text-center
               h5.mt-0.mx-0.mb-2= $label
               - $day = $records[$recordType];
               - $daySearch = ['buttons' => ['togglefilters', 'custom', 'attackers-and', 'either-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'dtstart' => $day['day'] . 'T00:00', 'dtend' => $day['day'] . 'T23:59', ($recordType == 'mostActiveDay' ? 'neutrals' : 'attackers') => [['type' => 'characterID', 'id' => (string) $id]]];
@@ -51,11 +55,11 @@ div
                   span.text-body-secondary= ' · Kills + losses'
         each $label, $recordType in ['longestStreak' => 'Longest Active Day Streak', 'longestKillingStreak' => 'Longest Killing Streak']
           if (!empty($records[$recordType]))
-            if ($recordIndex > 0)
-              .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+            if ($recordIndex > 0 && $recordIndex % 2 == 0)
+              .col-12(class=($recordIndex % 4 == 0 ? '' : 'd-lg-none'))
                 hr.my-0.opacity-10
             - $recordIndex++;
-            .col-12.col-sm-6.col-lg-3.text-center
+            .col-6.col-lg-3.text-center
               h5.mt-0.mx-0.mb-2= $label
               - $streak = $records[$recordType];
               - $streakSearch = ['buttons' => ['togglefilters', 'custom', 'attackers-and', 'either-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'dtstart' => $streak['start'] . 'T00:00', 'dtend' => $streak['end'] . 'T23:59', ($recordType == 'longestKillingStreak' ? 'attackers' : 'neutrals') => [['type' => 'characterID', 'id' => (string) $id]]];
@@ -67,10 +71,10 @@ div
               .small.mt-1
                 span.text-body-secondary= $streak['start'] . ' – ' . $streak['end'] . ' UTC'
         if (!empty($records['favoriteHuntingGround']))
-          if ($recordIndex > 0)
-            .col-12(class=($recordIndex % 4 == 0 ? '' : ($recordIndex % 2 == 0 ? 'd-lg-none' : 'd-sm-none')))
+          if ($recordIndex > 0 && $recordIndex % 2 == 0)
+            .col-12(class=($recordIndex % 4 == 0 ? '' : 'd-lg-none'))
               hr.my-0.opacity-10
-          .col-12.col-sm-6.col-lg-3.text-center
+          .col-6.col-lg-3.text-center
             h5.mt-0.mx-0.mb-2 Favorite Hunting Ground
             - $ground = $records['favoriteHuntingGround'];
             - $groundSearch = ['buttons' => ['togglefilters', 'alltime', 'attackers-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'attackers' => [['type' => 'characterID', 'id' => (string) $id]], 'location' => [['type' => 'solarSystemID', 'id' => (string) $ground['solarSystemID']]]];
@@ -85,9 +89,9 @@ div
         hr.my-4.opacity-10
         .container-fluid.px-0.mt-3.mb-3
           h4.text-center.mt-2.mb-2= 'Showcase: The First (' . count($records['firstKills'] ?? []) . ')'
-          .row.gy-1
-            each $first in $records['firstKills']
-              .col-6.col-sm-4.col-lg-2.text-center
+          .row.gy-1.first-kills
+            each $first, $i in $records['firstKills']
+              .col-6.col-sm-4.col-lg-2.text-center(class=($i >= 4 ? 'collapse d-sm-block first-kills-more' : ''))
                 .text-truncate
                   a(href=('/kill/' . $first['killID'] . '/') title=$first['name'])= $first['name']
                 - $field = ['shipTypeID' => $first['shipTypeID'], 'shipName' => $first['name'], 'pip' => $first['pip'] ?? ''];
@@ -98,6 +102,11 @@ div
                 include image_ship.pug
                 .small.mb-1
                   a(href=('/kill/' . $first['killID'] . '/'))= gmdate('Y-m-d H:i', $first['time'])
+          if (count($records['firstKills']) > 4)
+            .text-center.mt-2.d-sm-none
+              button.btn.btn-sm.btn-primary.rest-toggle(type="button" data-bs-toggle="collapse" data-bs-target=".first-kills-more" aria-expanded="false")
+                span.rest-label= 'The Rest (' . (count($records['firstKills']) - 4) . ')'
+                span.close-label Close
           - $shipImageLinkOverride = 0;
       p.small.text-body-secondary.mt-2= 'Last calculated: ' . gmdate('Y-m-d H:i', $records['updated']) . ' UTC'
   if (!empty($extra['trophies']))

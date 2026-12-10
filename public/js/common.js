@@ -67,6 +67,8 @@ $(document).ready(function () {
     $(document).on('keypress', checkForSearchKey);
     $(document).on('keydown', handleKeyboardShortcut);
     $(document).on('change', '#keyboardShortcutsEnabled', keyboardShortcutsEnabledChange);
+    $(document).on('change', '#compactView', compactViewChange);
+    $('#compactView').prop('checked', document.documentElement.classList.contains('zkb-compact'));
     $(document).on('change input', '#dls-slider, #login-delay-slider', updateDLS);
     $(document).on('click touchstart mousedown', '#dls-slider, #login-delay-slider', stopPropagation);
     $(document).on('click', 'a[href^="/ccpoauth2/"]:not([href^="/ccpoauth2-"])', interceptLoginClick);
@@ -1162,6 +1164,11 @@ function keyboardShortcutsEnabledChange() {
     localStorage.setItem('zkb-keyboard-shortcuts', this.checked ? 'on' : 'off');
 }
 
+function compactViewChange() {
+    localStorage.setItem('zkb-compact', this.checked ? 'on' : 'off');
+    document.documentElement.classList.toggle('zkb-compact', this.checked);
+}
+
 function keyboardTargetIsEditable(target) {
     return !!target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
 }
@@ -1972,8 +1979,8 @@ function statRangeClick(event) {
     const targetRange = this.getAttribute("data-zkb-stat-range");
     if (!targetRange) return;
 
-    $(".alltime-ranks, .recent-ranks, .weekly-ranks").hide();
-    $("." + targetRange).show();
+    $(".alltime-ranks, .recent-ranks, .weekly-ranks").addClass("d-none");
+    $("." + targetRange).removeClass("d-none");
     $(".stat-range").removeClass("btn-primary stat-active").addClass("btn-secondary");
     $(this).removeClass("btn-secondary").addClass("btn-primary stat-active");
 }

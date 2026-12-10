@@ -1003,6 +1003,10 @@ td.centered {
 	white-space: nowrap;
 }
 
+#statsbox th small {
+	line-height: 0;
+}
+
 .stat-range-tabs {
 	max-width: 360px;
 }
@@ -1050,6 +1054,122 @@ td.centered {
 
 	.stat-range-details > div {
 		width: 100% !important;
+	}
+}
+
+/* "The Rest (N)" collapse buttons read "Close" once opened */
+.rest-toggle[aria-expanded="true"] .rest-label,
+.rest-toggle[aria-expanded="false"] .close-label {
+	display: none;
+}
+
+/* Phones: 7 columns become 4, each rank sits under its value */
+@media (max-width: 575.98px) {
+	#statsbox,
+	#statsbox tbody {
+		display: block;
+	}
+
+	#statsbox colgroup {
+		display: none;
+	}
+
+	#statsbox tr {
+		display: grid;
+		grid-template-columns: 3.5rem repeat(3, 1fr);
+		grid-template-areas: "a b d f" "a c e g";
+		column-gap: 0.5rem;
+		padding: 0.5rem 0.15rem;
+		border-bottom: 1px solid var(--bs-table-border-color);
+	}
+
+	#statsbox tr > * {
+		padding: 0;
+		border: 0;
+	}
+
+	#statsbox tr > :nth-child(1) { grid-area: a; align-self: center; text-align: left !important; }
+	#statsbox tr > :nth-child(2) { grid-area: b; }
+	#statsbox tr > :nth-child(3) { grid-area: c; font-size: 0.8em; opacity: 0.75; }
+	#statsbox tr > :nth-child(4) { grid-area: d; }
+	#statsbox tr > :nth-child(5) { grid-area: e; font-size: 0.8em; opacity: 0.75; }
+	#statsbox tr > :nth-child(6) { grid-area: f; }
+	#statsbox tr > :nth-child(7) { grid-area: g; font-size: 0.8em; }
+
+	#statsbox td[colspan] {
+		grid-column: 1 / -1;
+	}
+
+	/* Compact view (switch on the trophies page, html.zkb-compact) */
+	.zkb-compact .personal-records {
+		--bs-gutter-y: 0.75rem;
+	}
+
+	.zkb-compact .personal-records > * {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+
+	.zkb-compact .personal-records > .col-12 {
+		display: none;
+	}
+
+	.zkb-compact .personal-records > .text-center {
+		display: grid;
+		grid-template-columns: 56px 1fr;
+		column-gap: 0.75rem;
+		text-align: left !important;
+	}
+
+	.zkb-compact .personal-records > .text-center > a:not(.fs-5) {
+		grid-row: 1 / span 4;
+		align-self: center;
+		width: 56px !important;
+		height: 56px !important;
+	}
+
+	.zkb-compact .personal-records > .text-center > :not(a) {
+		grid-column: 2;
+		margin: 0 !important;
+	}
+
+	.zkb-compact .personal-records :is(.shipImageSpan, .shipImageRender, img.eveimage) {
+		width: 56px !important;
+		height: 56px !important;
+	}
+
+	.zkb-compact .personal-records .display-1 {
+		font-size: 2rem;
+	}
+
+	.zkb-compact .personal-records h5 {
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		opacity: 0.7;
+	}
+
+	.zkb-compact .personal-records .fs-5 {
+		font-size: 1rem !important;
+	}
+
+	.zkb-compact .first-kills > * {
+		flex: 0 0 25%;
+		max-width: 25%;
+		font-size: 0.7rem;
+	}
+
+	.zkb-compact .first-kills :is(.shipImageSpan, .shipImageRender) {
+		width: 100% !important;
+		height: auto !important;
+		aspect-ratio: 1;
+	}
+
+	/* .pip scales from the inline --sizei (128); size it from the shrunken image instead (15px per 64px) */
+	.zkb-compact :is(.personal-records, .first-kills) .pip {
+		transform: none;
+		width: calc(15 / 64 * 100%);
+		height: auto;
+		aspect-ratio: 1;
 	}
 }
 

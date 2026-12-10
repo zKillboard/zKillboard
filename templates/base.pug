@@ -39,6 +39,7 @@ html.no-js(prefix="og: http://ogp.me/ns#" lang="en")
     script
       != "const z3 = '" . addslashes((string) ($z3 ?? '')) . "';\n"
       != "const zkbVersion = '" . addslashes((string) ($version ?? '')) . "';\n"
+      != "if (localStorage.getItem('zkb-compact') === 'on') document.documentElement.classList.add('zkb-compact');\n"
     link(rel="search" type="application/opensearchdescription+xml" href="/xml/zkbsearch.xml" title="search")
     link(rel="preconnect" href="https://fonts.googleapis.com")
     link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)

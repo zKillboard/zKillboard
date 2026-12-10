@@ -32,7 +32,7 @@
         th(style="text-align: right") Rank
         th(style="text-align: right; white-space:nowrap;") Eff. %
         th.table-no-hover(style="text-align: right; white-space:nowrap;") Rank
-      - $ranges = [['alltime-ranks', '', 'overallRank', 'Recent'], ['recent-ranks collapse', 'recent', 'recentOverallRank', 'Weekly'], ['weekly-ranks collapse', 'weekly', 'weeklyOverallRank', '']];
+      - $ranges = [['alltime-ranks', '', 'overallRank', 'Recent'], ['recent-ranks d-none', 'recent', 'recentOverallRank', 'Weekly'], ['weekly-ranks d-none', 'weekly', 'weeklyOverallRank', '']];
       each $range in $ranges
         - $rowClass = $range[0]; $prefix = $range[1]; $overallKey = $range[2]; $rightLabel = $range[3];
         - $keyPrefix = $prefix === '' ? '' : ucfirst($prefix);
@@ -91,13 +91,14 @@
                       - $label = is_object($label) ? (array) $label : $label;
                       - $backgroundcolor = ($backgroundcolor == '#550404') ? '#003c00' : '#550404';
                       .progress-bar.text-white(role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style=('width: ' . ($label['ratio'] ?? 0) . '%; background-color: ' . $backgroundcolor . ';'))= ($label['label'] ?? '') . ' ' . number_format((float) ($label['ratio'] ?? 0), 0) . '%'
+                  span.red Gangs
                   span.float-end.green
                     if (!empty($statisticsData['soloKills']))
                       = number_format((float) $statisticsData['soloKills'], 0) . ' '
                     | Solo Kills 
                     a(href="/information/faq/#solo") *
       each $period in [['recent', 'recentDangerRatio', 'recentGangFactor', 'recentSoloKills'], ['weekly', 'weeklyDangerRatio', 'weeklyGangFactor', 'weeklySoloKills']]
-        tr(class=($period[0] . '-ranks collapse'))
+        tr(class=($period[0] . '-ranks d-none'))
           td.border-bottom-0(colspan="7")
             .stat-range-details
               if (isset($extraData[$period[1]]))
