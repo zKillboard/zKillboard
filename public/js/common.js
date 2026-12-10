@@ -1063,10 +1063,11 @@ function submitFormNormally(form) {
 
 function prepTippy() {
 	clearTimeout(prepTippyTimeout);
-	document.querySelectorAll('[rel="tooltip"], [title]:not([title=""])')
+	document.querySelectorAll('[rel="tooltip"], [title]:not([title=""]), [data-highlight-explanation]')
 		.forEach(el => {
 			// Skip empty titles or tooltips
 			const content =
+				el.getAttribute('data-highlight-explanation') ||
 				el.getAttribute('tooltip') ||
 				el.getAttribute('title');
 
@@ -1082,7 +1083,11 @@ function prepTippy() {
 			tippy(el, {
 				content,
 				allowHTML: true,
-				delay: 250,
+				trigger: el.hasAttribute('data-highlight-explanation') ? 'click' : 'mouseenter focus',
+				delay: el.hasAttribute('data-highlight-explanation') ? 0 : 250,
+				onMount() {
+					if (el.hasAttribute('data-highlight-explanation')) doFormats();
+				},
 				onShow(instance) {
 					if (tippy.hideAll) tippy.hideAll({ exclude: instance });
 				},
@@ -1091,7 +1096,8 @@ function prepTippy() {
 	prepTippyTimeout = setTimeout(prepTippy, 500);
 }
 
-function hideTransientTooltips() {
+function hideTransientTooltips(event) {
+    if (event?.type === 'pointerdown' && event.target.closest?.('[data-highlight-explanation]')) return;
     if (window.tippy && window.tippy.hideAll) window.tippy.hideAll({ duration: 0 });
     const legacyTooltip = document.getElementById("ttooltip");
     if (legacyTooltip) legacyTooltip.classList.add("d-none");

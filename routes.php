@@ -8,9 +8,10 @@ $routes = [
 	'/google/' => ['redirect', '/cache/1hour/google/'],
 	'/google/{mobile}/' => ['redirect', '/cache/1hour/google/'],
 	'/market/' => ['redirect', '/market/44992/'],
-	
+		
 	// GET routes
 	'/' => ['GET', 'view/index.php'],
+	'/account/highlights/verify/[{filter:missing}/]' => ['GET', 'view/highlight_audit.php'],
 	'/challenge/' => ['GET', 'view/challenge.php'],
 	'/cache/1hour/publift/{type}/' => ['GET', 'view/publift.php'],
 	'/cache/1hour/google/' => ['GET', 'view/google.php'],
@@ -130,6 +131,7 @@ $cachePolicies = [
 	'view/brsave.php' => 'no-store',
 	'view/asearchsave.php' => 'no-store',
 	'view/navbar.php' => 'no-store',
+	'view/highlight_audit.php' => 'no-store',
 ];
 
 // Wrap the error middleware so framework errors receive the same cache policy.

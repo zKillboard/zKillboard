@@ -1,0 +1,61 @@
+extends base.pug
+
+block robots
+  meta(name="robots" content="noindex,nofollow")
+
+block content
+  h1.h3 Highlight verification
+  p.text-muted Temporary verification page. One killmail from the previous complete UTC day per highlight type, using the same evaluator as the homepage. A killmail may appear under several types.
+  .d-flex.flex-wrap.gap-3.align-items-center.mb-3
+    span
+      strong(data-format="format-int-once" data-raw=count($report['examples'] ?? []))= count($report['examples'] ?? [])
+      |  of 
+      span(data-format="format-int-once" data-raw=count($highlightNames))= count($highlightNames)
+      |  types found
+    span
+      span(data-format="format-int-once" data-raw=($report['examined'] ?? 0))= $report['examined'] ?? 0
+      |  ship kills examined
+    a(href="/account/highlights/verify/") All types
+    a(href="/account/highlights/verify/missing/") Missing examples
+  p.text-muted= !empty($report['allFound']) ? 'Audit complete. All types have examples.' : 'Audit complete. Some types have no qualifying example in the available data.'
+  p.small.text-muted= 'Report expires: ' . gmdate('Y-m-d H:i:s', $report['expiresAt']) . ' UTC.'
+  if (!empty($report['cutoff']))
+    p.small.text-muted= 'Snapshot cutoff: ' . $report['cutoff'] . ' UTC. Daily connections stay within one UTC day; historical comparisons use the preceding complete days of recorded data.'
+  if (!empty($report['skipped']) || !empty($report['missingPriceDays']))
+    details.mb-3
+      summary.text-muted Data availability
+      ul.small
+        each $count, $reason in ($report['skipped'] ?? [])
+          li
+            = $reason . ': '
+            span(data-format="format-int-once" data-raw=$count)= $count
+        if (!empty($report['missingPriceDays']))
+          li
+            span(data-format="format-int-once" data-raw=$report['missingPriceDays'])= $report['missingPriceDays']
+            |  price snapshot dates unavailable. Criteria requiring those item valuations are skipped.
+  .row.g-4
+    each $name, $criterion in $highlightNames
+      - $example = $report['examples'][$criterion] ?? null;
+      if (!$missingOnly || !$example)
+        .col-12.col-lg-6
+          section.h-100.border-top.border-dark.py-3(id=('criterion-' . $criterion))
+            h2.h5
+              a(href=('#criterion-' . $criterion))= $criterion . '. ' . $name
+            p.small.text-muted
+              strong Rule: 
+              != $rules[$criterion] ?? ''
+            if ($example)
+              .d-flex.gap-3.align-items-start
+                a.flex-shrink-0(href=('/kill/' . $example['killID'] . '/'))
+                  img.img-rounded(src=('https://images.evetech.net/types/' . $example['shipTypeID'] . '/render?size=128') width="96" height="96" loading="lazy" decoding="async" alt=$example['shipName'])
+                div
+                  a(href=('/kill/' . $example['killID'] . '/'))= $example['shipName']
+                  .small.text-muted.mb-2= $example['killTime'] . ' · Killmail ' . $example['killID']
+                  p.mb-2!= $example['explanation']
+                  if (!empty($example['related']))
+                    .small
+                      | Related: 
+                      each $relatedID in $example['related']
+                        a.me-2(href=('/kill/' . $relatedID . '/'))= $relatedID
+            else
+              p.text-muted No qualifying example from the previous complete UTC day found in the available data.

@@ -1,7 +1,7 @@
 <?php
 
 function handler($request, $response, $args, $container) {
-	global $mdb, $redis, $templates;
+	global $mdb, $redis, $templates, $kvc;
 
 	$page = 1;
 	$pageTitle = '';
@@ -34,6 +34,7 @@ function handler($request, $response, $args, $container) {
 	$activePvP = json_decode($redis->get('zkb:activePvp'));
 
 	$data = array(
+		'highlightKills' => json_decode($kvc->get('zkb:highlightKills', '[]'), true),
 		'topPods' => $topPods, 
 		'topIsk' => $topIsk, 
 		'topIskShips' => $topIskShips, 

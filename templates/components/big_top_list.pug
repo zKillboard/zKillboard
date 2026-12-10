@@ -9,23 +9,27 @@ if (!empty($topSet))
           - $shipTypeID = $field['shipTypeID'] ?? 0;
           - $shipName = $field['shipName'] ?? '';
           - $totalValue = $data['zkb']['totalValue'] ?? 0;
+          - $detailHref = '/kill/' . $killID . '/';
+          - $detailTitle = $data['highlightName'] ?? ('Detail for ' . $killID);
           .col-6.col-sm-4.col-lg-2.text-center
             .text-truncate
               if ($killID > 0)
-                a(href=('/kill/' . $killID . '/') rel="tooltip" title=('Detail for ' . $killID))= $shipName
+                a(href=$detailHref rel="tooltip" title=$detailTitle)= $shipName
               else
                 a(href=('/ship/' . $shipTypeID . '/') title=$shipName)= $shipName
             if ($shipTypeID == 0)
               img.eveimage.img-rounded(src=('//' . ($siteurl ?? '') . '/img/eve-question.png') style="height: 128px; width: 128px;" alt="" loading="lazy" decoding="async" fetchpriority="low")
             else
-              a(href=('/kill/' . $killID . '/') rel="tooltip" title=('Detail for ' . $killID))
+              a(href=$detailHref rel="tooltip" title=$detailTitle)
                 span.shipImageSpan(data-l="128px" data-i="128" style="height: 128px; width: 128px; --size: 128px; --sizei: 128;")
                   img.shipImageRender.eveimage.img-rounded(src=(($image_ship ?? $image_item ?? 'https://images.evetech.net/types/') . $shipTypeID . '/render?size=128') style="height: 128px; width: 128px;" alt=$shipName onerror="this.setAttribute('shipImageError', 'true')" loading="lazy" decoding="async" fetchpriority="low")
                   if (strlen((string) ($field['pip'] ?? '')) > 0)
                     img.pip(src=('/img/pips/' . $field['pip']) alt="" loading="lazy" decoding="async" fetchpriority="low")
             div.h6.mb-1(data-format="format-isk-once-i" data-raw=$totalValue)= $formatIsk($totalValue) . ' ISK'
-            .text-truncate
-              if (strlen((string) ($field['characterName'] ?? '')) > 0)
+            div(class=(!empty($data['highlightName']) ? 'text-wrap' : 'text-truncate'))
+              if (!empty($data['highlightName']))
+                button.btn.btn-link.p-0.border-0.text-wrap.align-baseline(type="button" data-highlight-explanation=$data['highlightExplanation'])= $data['highlightName']
+              else if (strlen((string) ($field['characterName'] ?? '')) > 0)
                 a(href=('/character/' . ($field['characterID'] ?? 0) . '/') title=($field['characterName'] ?? ''))= $field['characterName'] ?? ''
               else
                 a(href=('/corporation/' . ($field['corporationID'] ?? 0) . '/') title=($field['corporationName'] ?? ''))= $field['corporationName'] ?? ''
