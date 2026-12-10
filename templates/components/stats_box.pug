@@ -32,7 +32,7 @@
         th(style="text-align: right") Rank
         th(style="text-align: right; white-space:nowrap;") Eff. %
         th.table-no-hover(style="text-align: right; white-space:nowrap;") Rank
-      - $ranges = [['alltime-ranks', '', 'overallRank', 'Recent'], ['recent-ranks collapse', 'recent', 'recentOverallRank', 'Weekly'], ['weekly-ranks collapse', 'weekly', 'weeklyOverallRank', '']];
+      - $ranges = [['alltime-ranks', '', 'overallRank', 'Recent'], ['recent-ranks d-none', 'recent', 'recentOverallRank', 'Weekly'], ['weekly-ranks d-none', 'weekly', 'weeklyOverallRank', '']];
       each $range in $ranges
         - $rowClass = $range[0]; $prefix = $range[1]; $overallKey = $range[2]; $rightLabel = $range[3];
         - $keyPrefix = $prefix === '' ? '' : ucfirst($prefix);
@@ -97,7 +97,7 @@
                     | Solo Kills 
                     a(href="/information/faq/#solo") *
       each $period in [['recent', 'recentDangerRatio', 'recentGangFactor', 'recentSoloKills'], ['weekly', 'weeklyDangerRatio', 'weeklyGangFactor', 'weeklySoloKills']]
-        tr(class=($period[0] . '-ranks collapse'))
+        tr(class=($period[0] . '-ranks d-none'))
           td.border-bottom-0(colspan="7")
             .stat-range-details
               if (isset($extraData[$period[1]]))
