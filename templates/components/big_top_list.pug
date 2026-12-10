@@ -40,4 +40,6 @@ if (!empty($topSet))
                 a(href=('/corporation/' . ($field['corporationID'] ?? 0) . '/') title=($field['corporationName'] ?? ''))= $field['corporationName'] ?? ''
     if ($phoneLimit > 0 && $topCount > $phoneLimit)
       .text-center.mt-2.d-sm-none
-        button.btn.btn-sm.btn-primary(type="button" data-bs-toggle="collapse" data-bs-target=('.big-top-more-' . $bigTopListIndex) aria-expanded="false")= 'The Rest (' . ($topCount - $phoneLimit) . ')'
+        button.btn.btn-sm.btn-primary.rest-toggle(type="button" data-bs-toggle="collapse" data-bs-target=('.big-top-more-' . $bigTopListIndex) aria-expanded="false")
+          span.rest-label= 'The Rest (' . ($topCount - $phoneLimit) . ')'
+          span.close-label Close

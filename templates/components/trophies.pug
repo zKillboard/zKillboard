@@ -104,7 +104,9 @@ div
                   a(href=('/kill/' . $first['killID'] . '/'))= gmdate('Y-m-d H:i', $first['time'])
           if (count($records['firstKills']) > 4)
             .text-center.mt-2.d-sm-none
-              button.btn.btn-sm.btn-primary(type="button" data-bs-toggle="collapse" data-bs-target=".first-kills-more" aria-expanded="false")= 'The Rest (' . (count($records['firstKills']) - 4) . ')'
+              button.btn.btn-sm.btn-primary.rest-toggle(type="button" data-bs-toggle="collapse" data-bs-target=".first-kills-more" aria-expanded="false")
+                span.rest-label= 'The Rest (' . (count($records['firstKills']) - 4) . ')'
+                span.close-label Close
           - $shipImageLinkOverride = 0;
       p.small.text-body-secondary.mt-2= 'Last calculated: ' . gmdate('Y-m-d H:i', $records['updated']) . ' UTC'
   if (!empty($extra['trophies']))

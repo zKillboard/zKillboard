@@ -1053,6 +1053,12 @@ td.centered {
 	}
 }
 
+/* "The Rest (N)" collapse buttons read "Close" once opened */
+.rest-toggle[aria-expanded="true"] .rest-label,
+.rest-toggle[aria-expanded="false"] .close-label {
+	display: none;
+}
+
 /* Phones: 7 columns become 4, each rank sits under its value */
 @media (max-width: 575.98px) {
 	#statsbox,
