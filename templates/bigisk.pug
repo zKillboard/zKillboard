@@ -7,6 +7,13 @@ block title
   include components/title.pug
 
 block content
-  h4 Biggest Isk Kills by Ship
-  h5 These kills include only the hull and fitted items.
+  h4.mx-0 Biggest Isk Kills by Ship
+  h5.mx-0 These kills include only the hull and fitted items.
+  p.small.text-body-secondary
+    | Updated every 7 days. Next expected update:
+    if ($nextUpdate !== null && $nextUpdate > time())
+      time(datetime=gmdate('c', $nextUpdate))= ' ' . gmdate('Y-m-d H:i', $nextUpdate) . ' UTC.'
+    else
+      |  pending.
+  - $topValueField = 'fittedValue';
   include components/big_top_list.pug

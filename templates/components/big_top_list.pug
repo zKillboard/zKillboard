@@ -12,7 +12,7 @@ if (!empty($topSet))
           - $killID = $data['killID'] ?? 0;
           - $shipTypeID = $field['shipTypeID'] ?? 0;
           - $shipName = $field['shipName'] ?? '';
-          - $totalValue = $data['zkb']['totalValue'] ?? 0;
+          - $totalValue = $data['zkb'][$topValueField ?? 'totalValue'] ?? 0;
           - $detailHref = '/kill/' . $killID . '/';
           - $detailTitle = $data['highlightName'] ?? ('Detail for ' . $killID);
           - $shown++;
