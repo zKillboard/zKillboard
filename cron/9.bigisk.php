@@ -10,10 +10,9 @@ $ships = $mdb->getCollection('information')->find(['type' => 'typeID', 'category
 $kills = [];
 foreach ($ships as $ship) {
     $kill = $killmails->findOne(
-        ['involved.0.shipTypeID' => (int) $ship['id'], 'zkb.fittedValue' => ['$gt' => 0]],
+        ['involved' => ['$elemMatch' => ['shipTypeID' => (int) $ship['id'], 'isVictim' => true]], 'zkb.fittedValue' => ['$gt' => 0]],
         [
             'sort' => ['zkb.fittedValue' => -1],
-            'hint' => ['involved.0.shipTypeID' => 1, 'zkb.fittedValue' => -1],
             'projection' => ['killID' => 1, 'zkb.fittedValue' => 1],
             'maxTimeMS' => 30000,
         ]
