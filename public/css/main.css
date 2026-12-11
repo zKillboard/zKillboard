@@ -1837,6 +1837,7 @@ code {
 }
 
 .war-kill-list-shell {
+	container-type: inline-size;
 	border-top-color: #000;
 	margin-top: 0;
 }
@@ -1849,22 +1850,24 @@ code {
 .war-kill-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.45rem;
 }
 
 .war-kill-column-header {
 	display: grid;
-	grid-template-columns: minmax(0, 33.5%) minmax(220px, 33%) minmax(0, 33.5%);
+	grid-template-columns: minmax(0, 28fr) minmax(220px, 38.5fr) minmax(0, 33.5fr);
 	gap: 0.5rem;
-	padding: 0 0.65rem;
+	padding: 0.25rem 0.5rem;
+	background: #191919;
+	color: var(--bs-body-color);
+	font-size: 1rem;
+	font-weight: 700;
 }
 
-.war-kill-column-title {
-	color: #8f9ca8;
-	font-size: 0.72rem;
-	font-weight: 700;
-	line-height: 1.2;
-	text-transform: uppercase;
+.war-kill-column-ship-title {
+	display: grid;
+	grid-template-columns: 4.4rem 62px minmax(0, 1fr);
+	gap: 0.45rem;
+	padding: 0 0.35rem;
 }
 
 .war-kill-column-party-title {
@@ -1880,32 +1883,51 @@ code {
 .war-kill-date {
 	padding: 0.25rem 0.55rem;
 	background: #000;
-	border: 1px solid rgba(255, 255, 255, 0.1);
-	border-radius: 0.35rem;
-	color: #9fa9b4;
-	font-size: 0.82rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	color: var(--bs-body-color);
+	font-size: 1rem;
+	font-weight: 700;
 	line-height: 1.2;
 }
 
 .war-kill-card {
+	--bs-link-color-rgb: 102, 191, 255;
+	--bs-link-hover-color-rgb: 102, 191, 255;
 	display: grid;
-	grid-template-columns: minmax(0, 33.5%) minmax(220px, 33%) minmax(0, 33.5%);
+	grid-template-columns: minmax(0, 28fr) minmax(220px, 38.5fr) minmax(0, 33.5fr);
 	gap: 0.5rem;
 	padding: 0.25rem 0.5rem;
 	background: rgba(255, 255, 255, 0.035);
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	border-radius: 0.45rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 	align-items: start;
 }
 
+.war-kill-card.war-kill-victim-unknown {
+	background: #000;
+}
+
+.war-kill-card.war-kill-victim-unknown:nth-of-type(odd) {
+	background: #0d0d0d;
+}
+
+.war-kill-card.war-kill-victim-unknown:hover {
+	background: #131313;
+}
+
 .war-kill-card.war-kill-victim-attacker {
-	background: rgba(120, 24, 24, 0.32);
-	border-color: rgba(200, 65, 65, 0.45);
+	background: var(--zk-loss-background);
+}
+
+.war-kill-card.war-kill-victim-attacker:hover {
+	background: #210101;
 }
 
 .war-kill-card.war-kill-victim-defender {
-	background: rgba(24, 96, 48, 0.28);
-	border-color: rgba(75, 175, 95, 0.45);
+	background: #001600;
+}
+
+.war-kill-card.war-kill-victim-defender:hover {
+	background: #000F00;
 }
 
 .war-kill-placeholder {
@@ -2035,7 +2057,6 @@ code {
 	gap: 0.45rem;
 	align-items: start;
 	padding: 0.15rem 0.35rem;
-	background: rgba(0, 0, 0, 0.12);
 	border-radius: 0.25rem;
 }
 
@@ -2066,16 +2087,6 @@ code {
 .war-kill-security {
 	font-weight: 700;
 	text-shadow: 0 0 2px #000, 0 1px 1px #000;
-}
-
-.war-kill-meta {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem;
-	margin-top: 0.08rem;
-	padding-right: 3.8rem;
-	color: #98a4af;
-	font-size: 0.72rem;
 }
 
 .war-kill-badge {
@@ -2119,9 +2130,79 @@ code {
 	border-top-color: #f2a36a;
 }
 
+@media only screen and (min-width: 768px) {
+	.war-kill-ship {
+		grid-template-columns: 4.4rem 62px minmax(0, 1fr);
+		column-gap: 0.45rem;
+		row-gap: 0.15rem;
+	}
+
+	.war-kill-ship-copy {
+		display: contents;
+	}
+
+	.war-kill-ship-image {
+		grid-column: 2;
+		grid-row: 1 / 4;
+	}
+
+	.war-kill-time,
+	.war-kill-value,
+	.war-kill-time-meta {
+		position: static;
+		grid-column: 1;
+		padding-right: 0;
+		text-align: right;
+		font-size: 1rem;
+		font-weight: 400;
+	}
+
+	.war-kill-time { grid-row: 1; }
+	.war-kill-value { grid-row: 2; color: rgb(var(--bs-link-color-rgb)); }
+	.war-kill-time-meta { grid-row: 3; }
+
+	.war-kill-location,
+	.war-kill-region,
+	.war-kill-ship-name {
+		grid-column: 3;
+		min-width: 0;
+		padding-right: 0;
+	}
+
+	.war-kill-location {
+		grid-row: 2;
+		flex-wrap: nowrap;
+		font-size: 1rem;
+	}
+
+	.war-kill-region {
+		grid-row: 3;
+		line-height: 1.2;
+	}
+
+	.war-kill-ship-name {
+		grid-row: 1;
+	}
+
+	.war-kill-location > .war-kill-security {
+		order: 1 !important;
+		flex-shrink: 0;
+		margin-left: auto;
+	}
+
+	.war-kill-location > a {
+		min-width: 0;
+	}
+
+}
+
 @media only screen and (max-width: 767px) {
 	.war-kill-layout {
 		grid-template-columns: 1fr;
+	}
+
+	.war-kill-list {
+		gap: 2px;
 	}
 
 	.war-kill-center {
@@ -2138,6 +2219,16 @@ code {
 
 	.war-kill-card {
 		grid-template-columns: 1fr;
+	}
+
+	.war-kill-ship {
+		grid-template-columns: 56px minmax(0, 1fr);
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.war-kill-location > .war-kill-security {
+		order: 1;
 	}
 
 	.war-kill-column-header {
@@ -2602,6 +2693,27 @@ code {
 	.related-kill-list .war-kill-card,
 	.related-kill-list .war-kill-column-header {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 768px) {
+	@container (max-width: 900px) {
+		.war-kill-card,
+		.war-kill-column-header {
+			grid-template-columns: minmax(260px, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+
+	@container (max-width: 650px) {
+		.war-kill-card,
+		.war-kill-column-header {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.war-kill-ship,
+		.war-kill-column-ship-title {
+			grid-column: 1 / -1;
+		}
 	}
 }
 

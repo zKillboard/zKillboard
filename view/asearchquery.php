@@ -438,7 +438,7 @@ function renderCampaignAsearchResult($container, $job, $result)
 			'showPager' => 'false',
 			'pager' => false,
 			'pageType' => 'campaign',
-			'killListRowV2AttackerIDs' => $job['attackerIDs'] ?? [],
+			'killListRowAttackerIDs' => $job['attackerIDs'] ?? [],
 		]);
 	}
 
@@ -462,7 +462,7 @@ function renderWarAsearchResult($container, $job, $result)
 			'showPager' => 'false',
 			'pager' => false,
 			'pageType' => 'war',
-			'killListRowV2AttackerIDs' => $job['attackerIDs'] ?? [],
+			'killListRowAttackerIDs' => $job['attackerIDs'] ?? [],
 		]);
 	}
 

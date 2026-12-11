@@ -186,13 +186,13 @@ block content
             $(document).off("zkb:spa:hashchange.relatedTeam", hashChangeHandler);
           };
         });
-      .row.g-3.flex-lg-nowrap
+      .row.g-3
         each $team, $teamKey in $teams
-          .col-12.col-lg.position-relative.overflow-hidden.related-team-panel(class=($teamKey == 'teamA' ? 'is-active' : '') data-team=strtolower(substr($teamKey, 4)))
+          .col-12.position-relative.overflow-hidden.related-team-panel(class=($teamKey == 'teamA' ? 'is-active' : '') data-team=strtolower(substr($teamKey, 4)))
             - $killListTitle = 'Team ' . substr($teamKey, 4) . ' Losses';
             - $killList = ((array) $team)['kills'] ?? [];
             - $isEmbedded = true;
-            - $killListRowV2Base = '/cache/24hour/killlistrow_v2/{killID}/?hideDate=1';
+            - $killListRowBase = '/cache/24hour/killcard/{killID}/?hideDate=1';
             if (count($killList) > 0)
               .related-kill-list
                 include components/war_kill_list.pug

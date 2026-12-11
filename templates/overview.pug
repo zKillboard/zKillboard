@@ -2,11 +2,12 @@ extends base.pug
 
 block vars
   - $detailData = is_object($detail ?? null) ? (array) $detail : ($detail ?? []);
+  - $statisticsData = is_object($statistics ?? null) ? (array) $statistics : ($statistics ?? []);
   - $extraData = is_object($extra ?? null) ? (array) $extra : ($extra ?? []);
   - $pageType = $pageType ?? 'overview';
   - $pageTitle = (!empty($pageType) && $pageType != 'overview') ? (($pageName ?? '') . ' | ' . ucfirst((string) $pageType) . ' | ' . ucfirst((string) ($key ?? ''))) : (($pageName ?? '') . ' | ' . ucfirst((string) ($key ?? '')));
   - $rankText = !empty($detailData['ranks']['overallRank']) ? (': Ranked #' . number_format((float) $detailData['ranks']['overallRank'], 0) . ' with ') : ': ';
-  - $description = ($pageName ?? '') . $rankText . number_format((float) ($detailData['shipsDestroyed'] ?? 0), 0) . ' ships destroyed and ' . number_format((float) ($detailData['shipsLost'] ?? 0), 0) . ' ships lost.';
+  - $description = ($pageName ?? '') . $rankText . number_format((float) ($statisticsData['shipsDestroyed'] ?? 0), 0) . ' ships destroyed and ' . number_format((float) ($statisticsData['shipsLost'] ?? 0), 0) . ' ships lost.';
   - $canonical = ($fullsiteurl ?? '') . '/' . ($key ?? '') . '/' . ($id ?? '') . '/';
 
 block title
