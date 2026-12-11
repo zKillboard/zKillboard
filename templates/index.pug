@@ -38,7 +38,7 @@ block content
               include components/top_killer_list.pug
         .war-kill-center
           - $showPager = 'false';
-          include components/war_kill_list.pug
+          include components/kill_list.pug
         aside.war-top-rail.war-top-rail-right
           - $isEmbedded = true;
           each $topSet, $topIndex in ($topKillers ?? [])

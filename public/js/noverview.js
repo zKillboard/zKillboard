@@ -43,11 +43,15 @@ function pre_prepKills(data) {
 	const tbody = document.getElementById('killmailstobdy');
 	for (i = 0; i < data.length; i++) {
 		killID = data[i];
-		const tr = document.createElement('div');
+		const tr = document.createElement('tr');
 		tr.id = `kill-${killID}`;
-		tr.className = 'fetchme war-kill-placeholder text-muted small text-center';
+		tr.className = 'fetchme';
 		tr.setAttribute('data-kill-id', killID);
-		tr.textContent = 'Loading killmail...';
+		const td = document.createElement('td');
+		td.className = 'visually-hidden';
+		td.colSpan = 7;
+		td.textContent = 'Loading killmail';
+		tr.appendChild(td);
 		if (tbody) {
 			tbody.appendChild(tr);
 		}
@@ -60,7 +64,7 @@ function pre_prepKills(data) {
 }
 
 function pre_loadKillRow(killID, retries = 0) {
-	fetch(`/cache/24hour/killcard/${killID}/`)
+	fetch(`/cache/24hour/killlistrow/${killID}/`)
 		.then(response => {
 			if (!response.ok) {
 				throw new Error(`Failed to load kill row: ${response.status}`);

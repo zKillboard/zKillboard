@@ -1563,7 +1563,7 @@ function loadLittleMail() {
         pendingLittleKillTimeout = null;
         if (generation !== spaNavigationGeneration) return;
         const killID = pendingLittleKills.shift();
-        pendingLittleKillRequest = $.get("/cache/24hour/killcard/" + killID + "/")
+        pendingLittleKillRequest = $.get("/cache/24hour/killlistrow/" + killID + "/")
             .done(function(data) {
                 if (generation === spaNavigationGeneration) addLittleKill(data);
             })
@@ -1575,7 +1575,7 @@ function loadLittleMail() {
 }
 
 function loadKillRow(killID, rowUrl = "", retries = 0) {
-        fetch(rowUrl || "/cache/24hour/killcard/" + killID + "/", { credentials: 'same-origin' })
+        fetch(rowUrl || "/cache/24hour/killlistrow/" + killID + "/", { credentials: 'same-origin' })
             .then(function(res) {
                 if (!res.ok) throw new Error('Failed to load kill row');
                 return res.text();
@@ -1635,12 +1635,16 @@ function prepKills(data) {
 
     for (let i = 0; i < data.length; i++) {
         const killID = data[i];
-        const row = document.createElement('div');
-        row.id = 'kill-' + killID;
-        row.className = 'fetchme war-kill-placeholder text-muted small text-center';
-        row.setAttribute('data-kill-id', killID);
-        row.textContent = 'Loading killmail...';
-        tbody.appendChild(row);
+        const tr = document.createElement('tr');
+        tr.id = 'kill-' + killID;
+        tr.className = 'fetchme';
+        tr.setAttribute('data-kill-id', killID);
+        const td = document.createElement('td');
+        td.className = 'visually-hidden';
+        td.colSpan = 7;
+        td.textContent = 'Loading killmail';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         loadKillRow(killID);
     }
 
@@ -1648,29 +1652,53 @@ function prepKills(data) {
     if (loading) loading.remove();
 }
 
+var killdata = undefined;
+var killdata = undefined;
 function addLittleKill(data) {
-    const body = document.getElementById('killmailstobdy');
-    if (!body) return;
-    const y = window.scrollY;
-    const header = body.querySelector('.war-kill-column-header');
-    if (header) header.insertAdjacentHTML('afterend', data);
-    else body.insertAdjacentHTML('afterbegin', data);
-    const loading = body.querySelector('#kms_loading');
-    if (loading) loading.remove();
+	const y = window.scrollY;
+
+    var data = $(data);
+    killdata = $(data);
+    $("#killlist tbody tr").first().before(data);
     doFormats();
 
-    if (!document.getElementById('livefeednotif')) {
-        const notice = document.createElement('div');
-        notice.id = 'livefeednotif';
-        notice.className = 'small fst-italic fw-bold';
-        notice.textContent = 'Live feed - killmails may be out of order.';
-        body.before(notice);
-    }
-    assignRowColor();
-    adjustKillmailPresentation();
-    window.scrollTo(0, y);
+	// Keep the page from growing too much...
+	while ($("#killlist tbody tr").length > 100) $("#killlist tbody tr:last").remove();
+	// Tell the user what's going on and not to expect sequential killmails
+	if ($("#livefeednotif").length == 0) {
+		$("#killlist thead tr").after($(document.createElement('tr')).append(
+			$(document.createElement('td')).attr({id: 'livefeednotif', colspan: 7}).append(
+				$(document.createElement('strong')).append($(document.createElement('em')).text('Live feed - killmails may be out of order.')))));
+	}
+	assignRowColor();
+	adjustKillmailPresentation();
+
+	// lets prevent the page from jumping around
+	window.scrollTo(0, y);
 }
 
+/* This is currently not used, it is here as a proof of concept */
+function addLittleKillInOrder(data) {
+    let added = false;
+    let lastrow = undefined;
+    let rows = [].reverse.call($("#killmailstobdy tr"));
+    data = $(data);
+    data.hide();
+    let killid = Number(data.attr('data-kill-id') || data.attr('killid'));
+    console.log('loading', killid);
+    for (row of rows) {
+        row = $(row);
+        let curKillID = Number(row.attr('data-kill-id') || row.attr('killid'));
+        if (isNaN(curKillID)) continue;
+        if (curKillID == killid) return; // we're already displaying this killmail
+        if (curKillID > killid) {  row.after(data); break; }
+        lastrow = row;
+    }
+    lastrow.before(data);
+    setTimeout(() => { data.show('slow');}, 1);
+
+    while ($("#killmailstobdy tr").length > 50) $("#killmailstobdy tr").last().remove()
+}
 function audio(uri)
 {
     var audio = new Audio(uri);
@@ -2282,51 +2310,35 @@ function formatISK(value, decimals = 2) {
 }
 
 function assignRowColor() {
-    document.querySelectorAll('.war-kill-card.tr-killmail').forEach(function(el) {
-        assignKillListRowColor.call(el);
+    document.querySelectorAll('.kltbd').forEach(function(el) {
+        assignGreenRed.call(el);
     });
 }
 
-function assignKillListRowColor() {
+function assignGreenRed() {
+    // URI split could be done at the global level, but page URI might change so we're keeping it here
+    let urisplit = window.location.pathname.split('/');
+    const body = this.closest('[data-zkb-attacker-ids]');
+    const attackerIDs = (body?.getAttribute('data-zkb-attacker-ids') || '').split(',').filter(Boolean);
+    if (attackerIDs.length == 0 && (urisplit.length < 4 || urisplit[2] == '' || ['war', 'campaign', 'related'].includes(urisplit[1]))) return;
+    const victimIDs = attackerIDs.length > 0 ? attackerIDs : [urisplit[2]];
+
     const row = this;
-    const body = row.closest('[data-zkb-attacker-ids]');
-    if (!body) return;
+    row.classList.remove('kltbd', 'winwin', 'error');
+    let vics = row.getAttribute('data-vics') || row.getAttribute('vics');
+    if (vics == '') return;
+    vics = vics.split(',');
 
-    const attackerIDs = (body.getAttribute('data-zkb-attacker-ids') || '').split(',').filter(Boolean);
-    if (attackerIDs.length == 0) return;
-
-    const vics = (row.getAttribute('data-vics') || row.getAttribute('vics') || '').split(',').filter(Boolean);
-    if (vics.length == 0) return;
-
-    let victimIsAttacker = false;
-    for (let i = 0; i < vics.length; i++) {
-        if (attackerIDs.indexOf(vics[i]) >= 0) {
-            victimIsAttacker = true;
-            break;
-        }
+    for (let i = 0; i < vics.length; i++) if (victimIDs.includes(vics[i])) {
+        const removeIcon = document.querySelector('#kill-' + (row.getAttribute('data-kill-id') || row.getAttribute('killID')) + ' .fa-times');
+        if (removeIcon) removeIcon.classList.remove('d-none');
+        row.classList.add('error');
+        return;
     }
 
-    row.querySelectorAll('.war-kill-ship-name, .war-kill-time').forEach(function(target) {
-        let icon = target.querySelector('.killlossicon');
-        if (!icon) {
-            icon = document.createElement('span');
-            target.prepend(icon);
-        }
-        icon.className = 'killlossicon fas me-1 text-white ' + (victimIsAttacker ? 'fa-times ' : 'fa-check ') + (target.classList.contains('war-kill-time') ? 'd-none d-md-inline-block' : 'd-md-none');
-        icon.setAttribute('role', 'img');
-        icon.setAttribute('aria-label', victimIsAttacker ? 'Loss' : 'Kill');
-        icon.setAttribute('title', victimIsAttacker ? 'Loss' : 'Kill');
-    });
-
-    const victimSide = row.querySelector('.war-kill-victim');
-    const finalBlowSide = row.querySelector('.war-kill-finalblow');
-    row.classList.remove('war-kill-victim-attacker', 'war-kill-victim-defender', 'war-kill-victim-unknown');
-    if (victimSide) victimSide.classList.remove('war-kill-side-attacker', 'war-kill-side-defender', 'war-kill-side-unknown');
-    if (finalBlowSide) finalBlowSide.classList.remove('war-kill-side-attacker', 'war-kill-side-defender', 'war-kill-side-unknown');
-
-    row.classList.add(victimIsAttacker ? 'war-kill-victim-attacker' : 'war-kill-victim-defender');
-    if (victimSide) victimSide.classList.add(victimIsAttacker ? 'war-kill-side-attacker' : 'war-kill-side-defender');
-    if (finalBlowSide) finalBlowSide.classList.add(victimIsAttacker ? 'war-kill-side-defender' : 'war-kill-side-attacker');
+    const okIcon = document.querySelector('#kill-' + (row.getAttribute('data-kill-id') || row.getAttribute('killID')) + ' .fa-check');
+    if (okIcon) okIcon.classList.remove('d-none');
+    row.classList.add('winwin');
 }
 
 function fixCCPsBrokenImages() {

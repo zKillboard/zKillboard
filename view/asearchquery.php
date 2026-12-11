@@ -432,13 +432,13 @@ function renderCampaignAsearchResult($container, $job, $result)
 	}
 
 	if ($queryType == 'campaignKills') {
-		return $env->render('components/war_kill_list.pug', [
+		return $env->render('components/kill_list.pug', [
 			'killList' => $result['killIDs'] ?? [],
 			'killListTitle' => 'Campaign Killmails',
 			'showPager' => 'false',
 			'pager' => false,
 			'pageType' => 'campaign',
-			'killListRowAttackerIDs' => $job['attackerIDs'] ?? [],
+			'killListAttackerIDs' => $job['attackerIDs'] ?? [],
 		]);
 	}
 
@@ -456,13 +456,13 @@ function renderWarAsearchResult($container, $job, $result)
 	$queryType = (string) ($job['queryType'] ?? '');
 
 	if ($queryType == 'warKills') {
-		return $env->render('components/war_kill_list.pug', [
+		return $env->render('components/kill_list.pug', [
 			'killList' => $result['killIDs'] ?? [],
 			'killListTitle' => 'War Killmails',
 			'showPager' => 'false',
 			'pager' => false,
 			'pageType' => 'war',
-			'killListRowAttackerIDs' => $job['attackerIDs'] ?? [],
+			'killListAttackerIDs' => $job['attackerIDs'] ?? [],
 		]);
 	}
 

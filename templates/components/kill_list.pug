@@ -1,20 +1,33 @@
-- $killListRowAttackerIDs = $killListRowAttackerIDs ?? (in_array($entityType ?? '', ['character', 'corporation', 'alliance', 'faction', 'ship', 'group']) ? [$entityID ?? 0] : []);
-- $killListRowAttackerIDString = is_array($killListRowAttackerIDs ?? null) ? implode(',', array_filter($killListRowAttackerIDs)) : (string) ($killListRowAttackerIDs ?? '');
-section#killlist.war-kill-list-shell.kill-list-shell
-  header.kill-list-header.war-kill-list-header
-    h3.kill-list-title= $killListTitle ?? ''
+- $killListComplete = in_array($pageType ?? '', ['war', 'campaign', 'related']) || !empty($killListHideDate);
+- $txtLength = 60;
+- $titleLower = strtolower((string) ($killListTitle ?? ''));
+- $isTeamAKills = $titleLower == 'team a losses';
+- $isTeamBKills = $titleLower == 'team b losses';
+- $shellClass = 'kill-list-shell' . ($isTeamAKills ? ' kill-list-shell-a' : ($isTeamBKills ? ' kill-list-shell-b' : ''));
+div(class=$shellClass)
+  .kill-list-header
+    h2.h3.kill-list-title= $killListTitle ?? ''
     include pager.pug
-  #killmailstobdy.war-kill-list(aria-live="polite" aria-atomic="false" aria-busy="false" data-no-row-prune=(!empty($killListNoPrune) ? '1' : '0') data-zkb-attacker-ids=$killListRowAttackerIDString)
-    include kill_list_header.pug
-    if (count($killList ?? []) == 0)
-      #kms_loading.war-kill-empty(role="status")
-        em= $killListEmptyMessage ?? 'Loading killmails...'
-    else
-      - $rowBase = $killListRowBase ?? '/cache/24hour/killcard/{killID}/';
-      each $kill in ($killList ?? [])
-        - $killData = is_object($kill ?? null) ? (array) $kill : $kill;
-        - $killID = is_array($killData) ? (int) ($killData['killID'] ?? 0) : (int) $killData;
-        if ($killID > 0)
-          div.fetchme.war-kill-placeholder(id=('kill-' . $killID) data-kill-id=$killID data-row-url=str_replace('{killID}', $killID, $rowBase))
-            .text-muted.small.text-center.py-2 Loading killmail...
-include pager.pug
+  - $CurrentYear = '';
+  - $CurrentMonth = '';
+  - $CurrentDay = '';
+  table#killlist.table.table-sm.table-striped.table-hover(style="margin-bottom: 0px;")
+    thead
+      tr
+        th(scope="col") Time
+        th(scope="col" style="width: 50px; max-width: 50px; text-align: center;") Ship
+        th.location(scope="col" style="width:115px; max-width: 115px;") Location
+        th.d-none.d-md-table-cell(scope="col" style="width: 64px;")
+          span.visually-hidden Victim portrait
+        th(scope="col" style="max-width: 38%;") Victim
+        th.finalBlowColumn.d-none.d-md-table-cell(scope="col" style="width: 64px; max-width: 64px;")
+          span.visually-hidden Final blow portrait
+        th.finalBlowColumn.d-none.d-md-table-cell(scope="col") Final Blow
+    tbody#killmailstobdy(aria-live="polite" aria-atomic="false" aria-busy=(count($killList ?? []) == 0 && !$killListComplete ? 'true' : 'false') data-no-row-prune=($killListComplete ? '1' : '0') data-zkb-attacker-ids=implode(',', $killListAttackerIDs ?? []))
+      if (count($killList ?? []) == 0)
+        tr#kms_loading
+          td(colspan="7" role="status")
+            em= $killListComplete ? 'No kills found.' : 'loading'
+      else
+        include kill_list_row_small.pug
+  include pager.pug

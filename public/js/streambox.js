@@ -36,18 +36,18 @@ async function prepKills(data) {
         for (let i = 0; i < data.length && i < maxKills; i++) {
             const killID = data[i];
 
-            let res = await fetch(`/cache/24hour/killcard/${killID}/`);
+            let res = await fetch(`/cache/24hour/killlistrow/${killID}/`);
             let html = await res.text();
 
             temp.innerHTML = html;
-            let info = document.querySelector('#temp .tr-killmail');
+            let info = document.querySelector('#temp tr.kltbd');
             if (!info) continue;
             let vics = info.getAttribute('data-vics') || info.getAttribute('vics') || '';
             let epoch = Number(info.getAttribute('data-kill-date') || info.getAttribute('date') || 0);
             if (epoch < afterEpoch) break; // the rest of the kills are older, we're all done here
             let isVictim = vics.split(',').indexOf(our_id) >= 0;
 
-            const el = temp.querySelector('[format="format-isk-once"]');
+            const el = temp.querySelector('span[data-format="format-isk-once"], span[format="format-isk-once"]');
             if (!el) continue;
             const raw = el.getAttribute('data-raw') || el.getAttribute('raw') || 0;
             const value = formatISK(Number(raw));

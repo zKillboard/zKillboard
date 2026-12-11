@@ -1396,7 +1396,10 @@ function killlistmessage(message) {
 	$("#killmails-list").attr("aria-busy", "false");
 	setAsearchStatus(message);
 	$(".killlistmessage").remove();
-	$("#killmails-list").append($("<div>").addClass('killlistmessage war-kill-empty').attr('role', 'status').text(message));
+	var tr = $("<tr>").addClass('killlistmessage');
+	var td = $("<td>").attr('colspan', 7).append($(document.createElement('i')).text(message));
+	tr.append(td);
+	$("#killmails-list").append(tr);
 }
 
 function fitlistmessage(message) {
@@ -1487,16 +1490,17 @@ function popEm() {
 	if (killIDs.length > 0) {
 		var killID = killIDs.shift();
 		var rowBatch = asearchKillRowBatch;
-		var tr = $("<div>").attr('id', 'kill-' + killID).attr('data-kill-id', killID).addClass('war-kill-placeholder text-muted small text-center').text('Loading killmail...');
+		var tr = $("<tr>").attr('id', 'kill-' + killID).attr('data-kill-id', killID);
+		tr.append($("<td>").attr('colspan', 7).addClass('visually-hidden').text('Loading killmail'));
 		$("#killmails-list").append(tr);
-		$.get("/cache/24hour/killcard/" + killID + "/", function (data) {
+		$.get("/cache/24hour/killlistrow/" + killID + "/", function (data) {
 			if (rowBatch !== asearchKillRowBatch) return;
 			$("#kill-" + killID).replaceWith(data);
 			doDateCleanup();
 		}).fail(function() {
 			if (rowBatch !== asearchKillRowBatch) return;
 			asearchSearchError = 'Could not load some killmails. Please retry.';
-			$("#kill-" + killID).text('Unable to load killmail.');
+			$("#kill-" + killID).find('td').removeClass('visually-hidden').text('Unable to load killmail.');
 		}).always(function () {
 			if (rowBatch !== asearchKillRowBatch) return;
 			pendingKillRows--;
@@ -1646,7 +1650,7 @@ function toggleFilterNot() {
 }
 
 function doDateCleanup() {
-	var rows = $("#killmails-list .tr-date");
+	var rows = $("#killmails-list tr.tr-date");
 	for (var i = rows.length - 1; i > 0; i--) { var r = $(rows[i]); var n = $(rows[i - 1]); var rdate = r.attr('data-kill-date') || r.attr('date'); var ndate = n.attr('data-kill-date') || n.attr('date'); if (rdate != '' && rdate == ndate) r.remove(); }
 }
 

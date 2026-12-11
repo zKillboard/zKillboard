@@ -259,7 +259,7 @@ block content
                         a.d-inline-flex.align-items-center.gap-2(href=('/system/' . $system['solarSystemID'] . '/'))
                           img.rounded(src=('/img/nohus/systems/' . $system['solarSystemID'] . '.png') width="32" height="32" alt="" loading="lazy" decoding="async")
                           span.fw-semibold= $system['solarSystemName']
-                        span.war-kill-security(style=('color: ' . $secStatusColor($system['secStatus'])) aria-label=('Security status ' . number_format((float) $system['secStatus'], 1)))= number_format((float) $system['secStatus'], 1)
+                        span.fw-semibold(style=('color: ' . $secStatusColor($system['secStatus'])) aria-label=('Security status ' . number_format((float) $system['secStatus'], 1)))= number_format((float) $system['secStatus'], 1)
       .col-12.col-lg-6
         - $sovereigntyMapLabel = 'Map of sovereignty held by ' . ($pageName ?? 'this alliance');
         include components/sovereignty_map.pug

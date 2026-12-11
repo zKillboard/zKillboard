@@ -192,10 +192,10 @@ block content
             - $killListTitle = 'Team ' . substr($teamKey, 4) . ' Losses';
             - $killList = ((array) $team)['kills'] ?? [];
             - $isEmbedded = true;
-            - $killListRowBase = '/cache/24hour/killcard/{killID}/?hideDate=1';
+            - $killListHideDate = true;
             if (count($killList) > 0)
               .related-kill-list
-                include components/war_kill_list.pug
+                include components/kill_list.pug
     if ($excluded)
       section.related-team-card.d-inline-flex.w-auto.mw-100.h-auto.mt-3.mb-3
         h5.related-team-heading Excluded entities
