@@ -17,6 +17,7 @@ foreach ($concord as $kill) {
     $victim = $involved[0];
     $likelyVictims = $mdb->getCollection("killmails")->find(['involved.characterID' => $victim['characterID'], 'killID' => ['$lt' => $kill['killID'] + 25]], ['sort' => ['killID' => -1], 'limit' => 25]);
     foreach ($likelyVictims as $lvictim) {
+        if (!in_array('loc:highsec', $lvictim['labels'] ?? [], true)) continue;
         if (in_array($lvictim['killID'], $added) === true) continue;
         if (@$lvictim['involved'][0]['groupID'] == 29) continue;
         if ($systemID != $lvictim['system']['solarSystemID']) continue;
