@@ -282,57 +282,43 @@ while ($time >= time()) {
 
                 $session = $mdb->getClient()->startSession();
                 try {
-                    $session->startTransaction();
+                    MongoDB\with_transaction($session, function ($session) use ($mdb, $killID, $kill, $date7Days, $date90Days, $relatedKill, $row, $sequence) {
+                        $bulkOptions = ['ordered' => true, 'session' => $session];
+                        $killFilter = ['killID' => $killID];
 
-                    $bulkOptions = ['ordered' => true, 'session' => $session];
-                    $killFilter = ['killID' => $killID];
-
-                    $mdb->getCollection('killmails')->bulkWrite([
-                            ['updateOne' => [$killFilter, ['$setOnInsert' => $kill], ['upsert' => true]]],
-                    ], $bulkOptions);
-
-                    if ($kill['dttm']->toDateTime()->getTimestamp() >= $date7Days) {
-                        $mdb->getCollection('oneWeek')->bulkWrite([
+                        $mdb->getCollection('killmails')->bulkWrite([
                                 ['updateOne' => [$killFilter, ['$setOnInsert' => $kill], ['upsert' => true]]],
                         ], $bulkOptions);
-                    }
 
-                    if ($kill['dttm']->toDateTime()->getTimestamp() >= $date90Days) {
-                        $mdb->getCollection('ninetyDays')->bulkWrite([
-                                ['updateOne' => [$killFilter, ['$setOnInsert' => $kill], ['upsert' => true]]],
-                        ], $bulkOptions);
-                    }
-
-                    if ($relatedKill != null) {
-                        foreach (['killmails', 'oneWeek', 'ninetyDays'] as $collection) {
-                            $mdb->getCollection($collection)->bulkWrite([
-                                ['updateOne' => [$killFilter, ['$set' => ['relatedKillID' => $relatedKill['killID']]]]],
-                                ['updateOne' => [['killID' => $relatedKill['killID']], ['$set' => ['relatedKillID' => $killID]]]],
+                        if ($kill['dttm']->toDateTime()->getTimestamp() >= $date7Days) {
+                            $mdb->getCollection('oneWeek')->bulkWrite([
+                                    ['updateOne' => [$killFilter, ['$setOnInsert' => $kill], ['upsert' => true]]],
                             ], $bulkOptions);
                         }
-                    }
 
-                    $mdb->getCollection('crestmails')->bulkWrite([
-                            ['updateOne' => [['_id' => $row['_id']], ['$set' => ['processed' => true]]]],
-                    ], $bulkOptions);
-
-                    $mdb->getCollection('queues')->bulkWrite([
-                            ['insertOne' => [['queue' => 'sequences', 'value' => $sequence]]],
-                    ], $bulkOptions);
-
-                    $tries = 5;
-                    do {
-                        try {
-                            $session->commitTransaction();
-                            $tries = 0;
-                            //Util::out("Processed killmail $killID with sequence $sequence");
-                        } catch (Exception $exx) {
-                            $tries--;
-                            if ($tries < 0) throw $exx;
-                            Util::out("\n\n ERRROR: Unable to commit transaction, tries remaining: $tries\n\n");
-                            usleep(250000);
+                        if ($kill['dttm']->toDateTime()->getTimestamp() >= $date90Days) {
+                            $mdb->getCollection('ninetyDays')->bulkWrite([
+                                    ['updateOne' => [$killFilter, ['$setOnInsert' => $kill], ['upsert' => true]]],
+                            ], $bulkOptions);
                         }
-                    } while ($tries > 0);
+
+                        if ($relatedKill != null) {
+                            foreach (['killmails', 'oneWeek', 'ninetyDays'] as $collection) {
+                                $mdb->getCollection($collection)->bulkWrite([
+                                    ['updateOne' => [$killFilter, ['$set' => ['relatedKillID' => $relatedKill['killID']]]]],
+                                    ['updateOne' => [['killID' => $relatedKill['killID']], ['$set' => ['relatedKillID' => $killID]]]],
+                                ], $bulkOptions);
+                            }
+                        }
+
+                        $mdb->getCollection('crestmails')->bulkWrite([
+                                ['updateOne' => [['_id' => $row['_id']], ['$set' => ['processed' => true]]]],
+                        ], $bulkOptions);
+
+                        $mdb->getCollection('queues')->bulkWrite([
+                                ['insertOne' => [['queue' => 'sequences', 'value' => $sequence]]],
+                        ], $bulkOptions);
+                    });
 
                     $killsLastHour->add($row['killID']);
                     foreach ($relatedKill == null ? [$killID] : [$killID, $relatedKill['killID']] as $cacheKillID) {
@@ -342,11 +328,6 @@ while ($time >= time()) {
                         $redis->sadd("queueCacheUrls", "https://zkillboard.com/kill/$cacheKillID/");
                     }
                     $queueInfo->push($killID);
-                } catch (Exception $exxx) {
-                    if ($session->isInTransaction()) {
-                        $session->abortTransaction();
-                    }
-                    throw $exxx;
                 } finally {
                     $session->endSession();
                 }
