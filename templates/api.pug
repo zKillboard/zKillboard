@@ -178,6 +178,12 @@ block content
               h2.h3.mb-0= $section['label']
             p.text-body-secondary.mb-3= $section['description']
 
+            if (!empty($section['notes']))
+              .border.border-primary.rounded.p-3.mb-3
+                ul.mb-0
+                  each $note in $section['notes']
+                    li= $note
+
             each $endpoint, $endpointIndex in $section['endpoints']
               - $searchText = strtolower($section['label'] . ' ' . json_encode($endpoint));
               details.api-docs-endpoint.card.bg-black.mb-3(data-api-endpoint data-api-search=$searchText)

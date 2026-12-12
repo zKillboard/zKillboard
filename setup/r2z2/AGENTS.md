@@ -22,10 +22,12 @@ Static `.json` URLs do not have trailing slashes. Archive objects are maps, not 
 
 - Send a non-empty, descriptive `User-Agent` identifying the application and a maintainer contact or project URL. Enable compression and let the HTTP client decompress responses.
 - Stay below the documented limit of 15 requests per second per IP across all workers and endpoints. Space requests out; do not use parallel bursts to catch up.
-- Excessive 404 responses (for example, more than 11 per minute) can lead to `403 ACCESS DENIED` bans. Coordinate retries across workers and back off further when repeated 404s accumulate.
-- Excessive requests to `/ephemeral/sequence.json` can also lead to `403 ACCESS DENIED` bans. Use it as a starter; check it no more often than once every few minutes, if needed at all after startup.
+- More than 50 HTTP 404 responses (the default configurable threshold) per IP in one fixed UTC minute triggers a one-hour block on all paths at `r2z2.zkillboard.com`, including archives. Cached 404s count. Coordinate retries across workers sharing an IP and back off further when repeated 404s accumulate. Other hostnames are unaffected.
+- More than 10 requests per IP to `/ephemeral/sequence.json` in one fixed UTC minute also triggers that block, regardless of HTTP method or response status, including cached successes. Query strings do not change path matching. Use it as a starter; check it no more often than once every few minutes, if needed at all after startup.
 - Set connection and response timeouts. Check the HTTP status and validate JSON before processing it. An error page is not a killmail.
-- On HTTP 429, honor `Retry-After` and back off. Retry temporary network failures and server errors with bounded exponential backoff and jitter. Preserve the pending sequence during retries.
+- Rate limits and enforcement thresholds may be adjusted over time; do not treat the current thresholds as a request budget. Clients should never generate more than 11 HTTP 404 responses in any one minute across all workers sharing an IP. Coordinate retries and back off before reaching that ceiling, regardless of the current enforcement threshold.
+- Enforcement checks run every 20 minutes with a two-minute analytics delay and may use sampled counts. A block can appear roughly 22 minutes after excessive traffic; stay comfortably below both thresholds.
+- On HTTP 429 with JSON `error: "temporarily_blocked"`, stop all R2Z2 requests from that IP and wait one hour before retrying. The message is fixed, not a countdown, and the enforcer does not set `Retry-After`. Active bans are not extended, but later qualifying traffic can trigger another ban. For other HTTP 429 responses, honor `Retry-After` when present and back off. Retry temporary network failures and server errors with bounded exponential backoff and jitter. Preserve the pending sequence during retries.
 - On `403 ACCESS DENIED` or other access blocks, stop requests and report the problem. Do not rotate IPs or identities to bypass limits.
 - Respect HTTP cache headers and reuse downloaded data. Do not add random query parameters to bypass caches.
 
@@ -77,7 +79,7 @@ Use local fixtures and mocked HTTP responses to verify:
 - Starting without a checkpoint fetches the pointer's numbered file first; restarting resumes the saved sequence.
 - A successful save advances exactly once; filtered records also advance.
 - A 404 waits at least six seconds and retries the same sequence.
-- Repeated 404s trigger additional backoff, pointer checks occur no more often than once every few minutes, and `403 ACCESS DENIED` stops requests.
+- Repeated 404s trigger additional backoff, pointer checks occur no more often than once every few minutes, HTTP 429 with `temporarily_blocked` pauses all R2Z2 requests for one hour, and `403 ACCESS DENIED` stops requests.
 - Rate limits, timeouts, invalid JSON, and failed writes do not lose the pending sequence.
 - Replaying a sequence or importing overlapping archives does not duplicate killmails.
 - Optional update markers refresh older records without moving the forward checkpoint backwards.

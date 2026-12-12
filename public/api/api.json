@@ -742,6 +742,12 @@
             "label": "Live feed & archives",
             "icon": "fa-stream",
             "description": "Iterate new killmails through R2Z2 or download complete daily history files.",
+            "notes": [
+                "R2Z2 enforcement is per client IP across all workers and paths on r2z2.zkillboard.com. More than 50 HTTP 404 responses (the default configurable threshold), or more than 10 requests to /ephemeral/sequence.json, in any one-minute UTC bucket triggers a one-hour block of that IP on this hostname, including archives. Other hostnames are unaffected. Rate limits and enforcement thresholds may be adjusted over time; do not treat the current thresholds as a request budget.",
+                "Cached 404 responses count. All requests to the exact /ephemeral/sequence.json path count regardless of HTTP method or response status, including cached successes; query strings do not change the count. The two thresholds are evaluated separately, using fixed UTC minutes rather than rolling 60-second windows.",
+                "Enforcement checks run every 20 minutes with a two-minute analytics delay, so a block can appear roughly 22 minutes after excessive traffic. Cloudflare analytics counts may be sampled estimates. Clients should never generate more than 11 HTTP 404 responses in any one minute across all workers sharing an IP. Coordinate retries and back off before reaching that ceiling, regardless of the current enforcement threshold.",
+                "Blocked requests receive HTTP 429 with application/json: {\"error\":\"temporarily_blocked\",\"message\":\"Your IP has been temporarily blocked for excessive 404 responses or sequence.json requests. Please retry in one hour and review the R2Z2 documentation before resuming requests.\",\"documentation\":\"https://zkillboard.com/api/docs/\"}. Stop all R2Z2 requests from that IP and wait one hour before retrying. This message is fixed, not a countdown; the enforcer does not set a Retry-After header. Active bans are not extended, but later qualifying traffic can trigger another ban."
+            ],
             "endpoints": [
                 {
                     "method": "GET",
@@ -763,7 +769,8 @@
                     ],
                     "response": "{ \"sequence\": 99243281 }",
                     "notes": [
-                        "The pointer updates every 51 killmails. Sequence IDs are global, strictly increasing, and monotonic. A reprocessed killmail may appear again under a new sequence ID."
+                        "The pointer updates every 51 killmails. Sequence IDs are global, strictly increasing, and monotonic. A reprocessed killmail may appear again under a new sequence ID.",
+                        "Use this pointer to bootstrap when there is no saved sequence, then persist your position and increment numbered files. Do not poll it for each killmail; if needed after startup, check no more often than once every few minutes. More than 10 pointer requests per IP in one UTC minute triggers the R2Z2 block described above."
                     ]
                 },
                 {
@@ -806,7 +813,8 @@
                     ],
                     "notes": [
                         "Files remain available for at least 24 hours. Filter locally after retrieval.",
-                        "After a 404, wait at least six seconds before trying again. The service allows up to 15 requests per second per IP and requires a non-empty User-Agent."
+                        "At the live edge, after a 404, wait at least six seconds and retry the same sequence; do not skip ahead or repeatedly restart from the pointer. Coordinate retries across workers sharing an IP and back off further on repeated 404s. For expired files, recover through daily archives instead of retrying indefinitely.",
+                        "The service allows up to 15 requests per second per IP and requires a non-empty User-Agent. This request-rate limit does not override the separate one-minute 404 and pointer thresholds described above."
                     ]
                 },
                 {
