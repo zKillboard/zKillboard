@@ -11,7 +11,8 @@ function handler($request, $response, $args, $container)
 	if (sizeof($_SESSION) == 0) {
 		if ($redis->get("invalid_login:$ip") >= 3) {
 			$redis->del("invalid_login:$ip");
-			return $container->get('view')->render($response->withHeader('Cache-Tag', 'www,error,login'), 'error.pug', ['message' => "OK, that's enough.  There is some sort of session bug between you and zkillboard.  Are you trying to run incognito? Are you running adblockers or some plugin for your browser that could be interfering? Let's figure this out and come visit us on Discord."]);
+			$response = $response->withHeader('Clear-Site-Data', '"cookies"');
+			return $container->get('view')->render($response->withHeader('Cache-Tag', 'www,error,login'), 'error.pug', ['message' => "There is some sort of session bug between you and zkillboard. We've asked your browser to clear this site's cookies. Please try logging in again. If this keeps happening, try clearing the site's cookies manually or come visit us on Discord."]);
 		}
 		$redis->incr("invalid_login:$ip", 1);
 		$redis->expire("invalid_login:$ip", 120);
