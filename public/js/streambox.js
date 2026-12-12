@@ -40,7 +40,7 @@ async function prepKills(data) {
             let html = await res.text();
 
             temp.innerHTML = html;
-            let info = document.querySelector('#temp tr.kltbd');
+            let info = document.querySelector('#temp .tr-killmail');
             if (!info) continue;
             let vics = info.getAttribute('data-vics') || info.getAttribute('vics') || '';
             let epoch = Number(info.getAttribute('data-kill-date') || info.getAttribute('date') || 0);

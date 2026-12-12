@@ -974,7 +974,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function parseAttackerCount(row) {
-		const finalBlowCell = row?.querySelector('td.finalBlow');
+		const finalBlowCell = row?.querySelector('.finalBlow');
 		if (!finalBlowCell) return 0;
 		const text = finalBlowCell.textContent || '';
 		if (text.includes('1000+')) return 1000;
@@ -984,7 +984,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function parseFinalBlowLabels(row) {
-		const finalBlowCell = row?.querySelector('td.finalBlow');
+		const finalBlowCell = row?.querySelector('.finalBlow');
 		const text = String(finalBlowCell?.textContent || '').toUpperCase();
 		if (!text) return '';
 
@@ -1004,7 +1004,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function parseSystemId(row) {
-		const systemLink = row?.querySelector('td.location a[href^="/system/"]');
+		const systemLink = row?.querySelector('.location a[href^="/system/"]');
 		const href = systemLink?.getAttribute('href') || '';
 		const fromHref = asNumber(href.split('/')[2]);
 		if (fromHref > 0) return fromHref;
@@ -1013,12 +1013,12 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function parseSystemName(row) {
-		const systemLink = row?.querySelector('td.location a[href^="/system/"]');
+		const systemLink = row?.querySelector('.location a[href^="/system/"]');
 		return String(systemLink?.textContent || '').trim();
 	}
 
 	function parseSecurityStatus(row) {
-		const locationCell = row?.querySelector('td.location');
+		const locationCell = row?.querySelector('.location');
 		if (!locationCell) return null;
 
 		const firstSpan = locationCell.querySelector('span');
@@ -1031,19 +1031,19 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function parseRegionName(row) {
-		const regionLink = row?.querySelector('td.location a[href^="/region/"]');
+		const regionLink = row?.querySelector('.location a[href^="/region/"]');
 		return String(regionLink?.textContent || '').trim();
 	}
 
 	function parseKillmailRow(html, fallbackKillId) {
 		const parser = new DOMParser();
-		const doc = parser.parseFromString(`<table><tbody>${html}</tbody></table>`, 'text/html');
-		const row = doc.querySelector('tr.kltbd');
+		const doc = parser.parseFromString(html, 'text/html');
+		const row = doc.querySelector('.tr-killmail');
 		if (!row) return null;
 
-		const killId = asNumber(row.getAttribute('killID')) || asNumber(fallbackKillId);
+		const killId = asNumber(row.getAttribute('data-kill-id')) || asNumber(fallbackKillId);
 		const unix = asNumber(row.getAttribute('date'));
-		const valueRaw = row.querySelector('[format="format-isk-once"]')?.getAttribute('raw');
+		const valueRaw = row.querySelector('[data-format="format-isk-once"]')?.getAttribute('data-raw');
 		const systemId = parseSystemId(row);
 		const parsedSecurity = parseSecurityStatus(row);
 		const system = state.systemById.get(systemId);
@@ -1100,7 +1100,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const doc = parser.parseFromString(html, 'text/html');
 			const counts = new Map();
 
-			for (const row of doc.querySelectorAll('tr.kltbd')) {
+			for (const row of doc.querySelectorAll('.tr-killmail')) {
 				const systemId = parseSystemId(row);
 				if (!systemId || !state.systemById.has(systemId)) continue;
 				counts.set(systemId, (counts.get(systemId) || 0) + 1);

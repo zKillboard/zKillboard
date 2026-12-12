@@ -1750,22 +1750,141 @@ code {
 	color: #ddd;
 }
 
-#killlist {
+.kill-list {
+	container-type: inline-size;
 	--bs-table-hover-color: var(--bs-table-color);
 }
 
-.tr-killmail .location {
-	max-width: 130px;
+.kill-list-row > * {
+	min-width: 0;
 }
 
-.tr-killmail .victim,
-.tr-killmail .finalBlow {
-	width: 315px !important;
-	max-width: 315px !important;
+.kill-list [role="row"] > * {
+	border-bottom-style: solid;
+	border-bottom-color: var(--bs-table-border-color);
+}
+
+.kill-list-row > .kill-time {
+	flex: 65 1 65px;
+	min-width: 65px;
+}
+
+.kill-list-row > .kill-ship {
+	flex: 67 1 67px;
+	min-width: calc(60px + 0.5rem);
+}
+
+.kill-list-row > .kill-portrait {
+	flex: 64 1 64px;
+	min-width: calc(60px + 0.5rem);
+}
+
+.kill-list-row > .location {
+	flex: 115 1 115px;
+}
+
+.kill-list-row > .victim,
+.kill-list-row > .finalBlow {
+	flex: 315 1 315px;
+}
+
+.kill-list > [role="rowgroup"]:last-child > :nth-child(odd) > * {
+	--bs-table-bg-type: var(--bs-table-striped-bg);
+}
+
+.kill-list .tr-killmail:hover > * {
+	--bs-table-bg-state: var(--bs-table-hover-bg);
+}
+
+.kill-list .tr-killmail:is(.error, .winwin) > * {
+	box-shadow: none;
+}
+
+.kill-list .tr-killmail.error > * {
+	background-color: var(--zk-loss-background);
+}
+
+.kill-list .tr-killmail.error:hover > * {
+	background-color: #210101;
+}
+
+.kill-list .tr-killmail.winwin > * {
+	background-color: #001600;
+}
+
+.kill-list .tr-killmail.winwin:hover > * {
+	background-color: #000F00;
 }
 
 .tr-killmail .zkb-padding-label {
 	background-color: #CC5500;
+}
+
+@container (max-width: 767px) {
+	.kill-list-row > .kill-time {
+		flex: 0 0 65px;
+	}
+
+	.kill-list-row > .kill-ship,
+	.kill-list-row > .kill-portrait {
+		flex: 0 0 calc(44px + 0.5rem);
+		min-width: 0;
+	}
+
+	.kill-list-row > .location {
+		flex: 1 1 0;
+		max-width: 7rem;
+	}
+
+	.kill-list-row > .victim,
+	.kill-list-row > .finalBlow {
+		flex: 1.5 1 0;
+	}
+
+	.kill-list-row > .kill-portrait:not(.finalBlowColumn) {
+		display: block !important;
+	}
+
+	.kill-list-row > .finalBlowColumn {
+		display: none !important;
+	}
+
+	.kill-list-row > .location,
+	.kill-list-row > .victim,
+	.kill-list-row > .finalBlow {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.kill-list-row .wrapplease {
+		white-space: nowrap;
+	}
+
+	.kill-list-row .location > a {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.kill-list-row .icon :is(.shipImageSpan, .shipImageRender, img.eveimage),
+	.kill-list-row .kill-portrait img {
+		width: 44px !important;
+		height: 44px !important;
+	}
+
+	.kill-list-row .icon .pip {
+		transform: none;
+		width: calc(15 / 64 * 100%);
+		height: auto;
+		aspect-ratio: 1;
+	}
+}
+
+@container (min-width: 600px) and (max-width: 767px) {
+	.kill-list-row > .finalBlowColumn {
+		display: block !important;
+	}
 }
 
 .kill-list-header {

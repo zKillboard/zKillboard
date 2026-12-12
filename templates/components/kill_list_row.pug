@@ -6,14 +6,14 @@ each $kill in ($killList ?? [])
     - $sDate = date('Y-m-d', (int) ($kill['unixtime'] ?? time()));
     - $date = date('M d, Y', (int) ($kill['unixtime'] ?? time()));
     if (empty($hideDate))
-      tr(class=('tr-date tr-date-' . $sDate) data-kill-date=$date)
-        th.no-stripe(colspan="7")
+      div(role="row" class=('tr-date tr-date-' . $sDate) data-kill-date=$date)
+        .no-stripe.fw-bold(role="cell" aria-colspan="7")
           em= $sDate
     - $imageSize = 64;
     - $resizeImage = 60;
     - $field = $kill['victim'] ?? [];
-    tr.tr-killmail.kltbd(id=('kill-' . $kill['killID']) data-kill-date=($kill['unixtime'] ?? '') data-kill-id=$kill['killID'] date=($kill['unixtime'] ?? '') style=('order: ' . $kill['killID'] . ';') data-vics=($kill['vics'] ?? '') vics=($kill['vics'] ?? ''))
-      td(style="width: 65px;")
+    .kill-list-row.d-flex.tr-killmail.kltbd(role="row" id=('kill-' . $kill['killID']) data-kill-date=($kill['unixtime'] ?? '') data-kill-id=$kill['killID'] date=($kill['unixtime'] ?? '') data-vics=($kill['vics'] ?? '') vics=($kill['vics'] ?? ''))
+      .kill-time(role="cell")
         span.killlossicon
           span.fas.fa-check.d-none(aria-hidden="true")
           span.fas.fa-times.d-none(aria-hidden="true")
@@ -21,9 +21,9 @@ each $kill in ($killList ?? [])
         br
         a(href=('/kill/' . $kill['killID'] . '/'))
           span.float-end(data-format="format-isk-once" data-raw=($kill['zkb']['totalValue'] ?? 0))
-      td.icon.text-center.align-middle
+      .kill-ship.icon.text-center.align-content-center(role="cell")
         include image_ship.pug
-      td.location
+      .location(role="cell")
         div(style="width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;")
           span(style=('color: ' . ($kill['system']['systemColorCode'] ?? '')))
             if (!empty($kill['system']['systemClass']))
@@ -33,12 +33,12 @@ each $kill in ($killList ?? [])
           |
           a(href=('/system/' . ($kill['system']['solarSystemID'] ?? 0) . '/') class=((($kill['system']['solarSystemID'] ?? 0) >= 32000000 && ($kill['system']['solarSystemID'] ?? 0) < 33000000) ? 'triglavian' : ''))= $kill['system']['solarSystemName'] ?? ''
         a(href=('/region/' . ($kill['system']['regionID'] ?? 0) . '/') class=((($kill['system']['regionID'] ?? 0) >= 12000001 && ($kill['system']['regionID'] ?? 0) < 13000000) ? 'triglavian' : ''))= $kill['system']['regionName'] ?? ''
-      td.d-none.d-md-table-cell.text-center.align-middle(style="max-width: 64px;")
+      .kill-portrait.d-none.d-md-block.text-center.align-content-center(role="cell")
         if (($kill['victim']['allianceID'] ?? 0) != 0)
           include image_alli.pug
         else
           include image_corp.pug
-      td.victim.align-top(style="max-width: 290px;")
+      .victim(role="cell")
         if (!empty($kill['victim']['characterID']))
           a.wrapplease(href=('/character/' . $kill['victim']['characterID'] . '/'))= $kill['victim']['characterName'] ?? ''
           |
@@ -51,12 +51,12 @@ each $kill in ($killList ?? [])
         if (($kill['victim']['allianceID'] ?? 0) != 0)
           a.wrapplease(href=('/alliance/' . $kill['victim']['allianceID'] . '/'))= $kill['victim']['allianceName'] ?? ''
       - $field = $kill['finalBlow'] ?? [];
-      td.d-none.d-md-table-cell.finalBlowColumn.text-center.align-middle(style="max-width: 64px;")
+      .kill-portrait.d-none.d-md-block.finalBlowColumn.text-center.align-content-center(role="cell")
         if (($kill['finalBlow']['allianceID'] ?? 0) != 0)
           include image_alli.pug
         else
           include image_corp.pug
-      td.finalBlow.d-none.d-md-table-cell.finalBlowColumn.align-top(style="max-width: 290px;")
+      .finalBlow.d-none.d-md-block.finalBlowColumn(role="cell")
         a.wrapplease(href=('/character/' . ($kill['finalBlow']['characterID'] ?? 0) . '/'))= $kill['finalBlow']['characterName'] ?? ''
         if (($field['characterID'] ?? 0) == 0)
           - $shipImageLinkOverride = 0;

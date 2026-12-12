@@ -43,13 +43,15 @@ function pre_prepKills(data) {
 	const tbody = document.getElementById('killmailstobdy');
 	for (i = 0; i < data.length; i++) {
 		killID = data[i];
-		const tr = document.createElement('tr');
+		const tr = document.createElement('div');
 		tr.id = `kill-${killID}`;
 		tr.className = 'fetchme';
+		tr.setAttribute('role', 'row');
 		tr.setAttribute('data-kill-id', killID);
-		const td = document.createElement('td');
+		const td = document.createElement('div');
 		td.className = 'visually-hidden';
-		td.colSpan = 7;
+		td.setAttribute('role', 'cell');
+		td.setAttribute('aria-colspan', '7');
 		td.textContent = 'Loading killmail';
 		tr.appendChild(td);
 		if (tbody) {

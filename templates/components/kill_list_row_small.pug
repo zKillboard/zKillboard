@@ -2,5 +2,5 @@ each $kill in ($killList ?? [])
   - $killData = is_object($kill) ? (array) $kill : $kill;
   - $killID = is_array($killData) ? (int) ($killData['killID'] ?? 0) : (int) $killData;
   if ($killID > 0)
-    tr.fetchme(id=('kill-' . $killID) data-kill-id=$killID data-row-url=(!empty($killListHideDate) ? '/cache/24hour/killlistrow/' . $killID . '/?hideDate=1' : null))
-      td.visually-hidden(colspan="7") Loading killmail
+    .fetchme(role="row" id=('kill-' . $killID) data-kill-id=$killID data-row-url=(!empty($killListHideDate) ? '/cache/24hour/killlistrow/' . $killID . '/?hideDate=1' : null))
+      .visually-hidden(role="cell" aria-colspan="7") Loading killmail

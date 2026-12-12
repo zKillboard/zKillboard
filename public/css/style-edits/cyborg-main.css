@@ -183,22 +183,6 @@ h6, .h6 {
 	box-shadow: none;
 }
 
-#killmailstobdy tr.tr-killmail.error > td {
-	background-color: var(--zk-loss-background);
-}
-
-#killmailstobdy tr.tr-killmail.error:hover > td {
-	background-color: #210101;
-}
-
-#killmailstobdy tr.tr-killmail.winwin > td {
-	background-color: #001600;
-}
-
-#killmailstobdy tr.tr-killmail.winwin:hover > td {
-	background-color: #000F00;
-}
-
 .table tbody tr.error td
 {
   background-color: var(--zk-loss-background);

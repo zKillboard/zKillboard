@@ -8,25 +8,12 @@ div(class=$shellClass)
   .kill-list-header
     h2.h3.kill-list-title= $killListTitle ?? ''
     include pager.pug
-  - $CurrentYear = '';
-  - $CurrentMonth = '';
-  - $CurrentDay = '';
-  table#killlist.table.table-sm.table-striped.table-hover(style="margin-bottom: 0px;")
-    thead
-      tr
-        th(scope="col") Time
-        th(scope="col" style="width: 50px; max-width: 50px; text-align: center;") Ship
-        th.location(scope="col" style="width:115px; max-width: 115px;") Location
-        th.d-none.d-md-table-cell(scope="col" style="width: 64px;")
-          span.visually-hidden Victim portrait
-        th(scope="col" style="max-width: 38%;") Victim
-        th.finalBlowColumn.d-none.d-md-table-cell(scope="col" style="width: 64px; max-width: 64px;")
-          span.visually-hidden Final blow portrait
-        th.finalBlowColumn.d-none.d-md-table-cell(scope="col") Final Blow
-    tbody#killmailstobdy(aria-live="polite" aria-atomic="false" aria-busy=(count($killList ?? []) == 0 && !$killListComplete ? 'true' : 'false') data-no-row-prune=($killListComplete ? '1' : '0') data-zkb-attacker-ids=implode(',', $killListAttackerIDs ?? []))
+  #killlist.kill-list.table.table-sm.mb-0(role="table" aria-label=($killListTitle ?? 'Killmails'))
+    include kill_list_columns.pug
+    #killmailstobdy(role="rowgroup" aria-live="polite" aria-atomic="false" aria-busy=(count($killList ?? []) == 0 && !$killListComplete ? 'true' : 'false') data-no-row-prune=($killListComplete ? '1' : '0') data-zkb-attacker-ids=implode(',', $killListAttackerIDs ?? []))
       if (count($killList ?? []) == 0)
-        tr#kms_loading
-          td(colspan="7" role="status")
+        #kms_loading(role="row")
+          div(role="cell" aria-colspan="7")
             em= $killListComplete ? 'No kills found.' : 'loading'
       else
         include kill_list_row_small.pug

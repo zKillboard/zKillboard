@@ -1604,8 +1604,8 @@ function adjustKillmailPresentation() {
     if (!killmailsBody) return;
 
     // Remove excess killmails
-    while (killmailsBody.getAttribute('data-no-row-prune') !== '1' && document.querySelectorAll('.tr-killmail').length > 50) {
-        const rows = document.querySelectorAll('.tr-killmail');
+    while (killmailsBody.getAttribute('data-no-row-prune') !== '1' && killmailsBody.querySelectorAll('.tr-killmail').length > 50) {
+        const rows = killmailsBody.querySelectorAll('.tr-killmail');
         const lastRow = rows[rows.length - 1];
         if (!lastRow) break;
         lastRow.remove();
@@ -1616,10 +1616,9 @@ function adjustKillmailPresentation() {
         killmailsBody.lastElementChild.remove();
     }
 
-    // Keep only the first date marker per day. Hiding duplicates breaks table striping
-    // because nth-of-type still counts hidden rows.
+    // Keep only the first date marker per day.
     let priorDate = undefined;
-    document.querySelectorAll('.tr-date').forEach(function(row) {
+    killmailsBody.querySelectorAll('.tr-date').forEach(function(row) {
         const date = row.getAttribute('data-kill-date') || row.getAttribute('date');
         if (date == priorDate) {
             row.remove();
@@ -1635,13 +1634,15 @@ function prepKills(data) {
 
     for (let i = 0; i < data.length; i++) {
         const killID = data[i];
-        const tr = document.createElement('tr');
+        const tr = document.createElement('div');
         tr.id = 'kill-' + killID;
         tr.className = 'fetchme';
+        tr.setAttribute('role', 'row');
         tr.setAttribute('data-kill-id', killID);
-        const td = document.createElement('td');
+        const td = document.createElement('div');
         td.className = 'visually-hidden';
-        td.colSpan = 7;
+        td.setAttribute('role', 'cell');
+        td.setAttribute('aria-colspan', '7');
         td.textContent = 'Loading killmail';
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -1652,53 +1653,28 @@ function prepKills(data) {
     if (loading) loading.remove();
 }
 
-var killdata = undefined;
-var killdata = undefined;
 function addLittleKill(data) {
-	const y = window.scrollY;
-
-    var data = $(data);
-    killdata = $(data);
-    $("#killlist tbody tr").first().before(data);
+    const body = document.getElementById('killmailstobdy');
+    if (!body) return;
+    const y = window.scrollY;
+    body.insertAdjacentHTML('afterbegin', data);
+    const loading = body.querySelector('#kms_loading');
+    if (loading) loading.remove();
     doFormats();
 
-	// Keep the page from growing too much...
-	while ($("#killlist tbody tr").length > 100) $("#killlist tbody tr:last").remove();
-	// Tell the user what's going on and not to expect sequential killmails
-	if ($("#livefeednotif").length == 0) {
-		$("#killlist thead tr").after($(document.createElement('tr')).append(
-			$(document.createElement('td')).attr({id: 'livefeednotif', colspan: 7}).append(
-				$(document.createElement('strong')).append($(document.createElement('em')).text('Live feed - killmails may be out of order.')))));
-	}
-	assignRowColor();
-	adjustKillmailPresentation();
-
-	// lets prevent the page from jumping around
-	window.scrollTo(0, y);
-}
-
-/* This is currently not used, it is here as a proof of concept */
-function addLittleKillInOrder(data) {
-    let added = false;
-    let lastrow = undefined;
-    let rows = [].reverse.call($("#killmailstobdy tr"));
-    data = $(data);
-    data.hide();
-    let killid = Number(data.attr('data-kill-id') || data.attr('killid'));
-    console.log('loading', killid);
-    for (row of rows) {
-        row = $(row);
-        let curKillID = Number(row.attr('data-kill-id') || row.attr('killid'));
-        if (isNaN(curKillID)) continue;
-        if (curKillID == killid) return; // we're already displaying this killmail
-        if (curKillID > killid) {  row.after(data); break; }
-        lastrow = row;
+    if (!document.getElementById('livefeednotif')) {
+        const notice = document.createElement('div');
+        notice.id = 'livefeednotif';
+        notice.className = 'fw-bold fst-italic';
+        notice.setAttribute('role', 'status');
+        notice.textContent = 'Live feed - killmails may be out of order.';
+        body.closest('.kill-list').before(notice);
     }
-    lastrow.before(data);
-    setTimeout(() => { data.show('slow');}, 1);
-
-    while ($("#killmailstobdy tr").length > 50) $("#killmailstobdy tr").last().remove()
+    assignRowColor();
+    adjustKillmailPresentation();
+    window.scrollTo(0, y);
 }
+
 function audio(uri)
 {
     var audio = new Audio(uri);

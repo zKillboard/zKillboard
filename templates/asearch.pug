@@ -159,20 +159,9 @@ block content
           .clearfix.asearchfilters
           br.asearchfilters
         #killmails-result(style="min-height: 500px;")
-          table#killlist.table.table-sm.table-striped.table-hover(style="margin-bottom: 0px;")
-            thead
-              tr
-                th(scope="col") Time
-                th.d-none.d-md-table-cell(scope="col" style="width: 50px; text-align: center;")
-                  span.visually-hidden Ship
-                th.d-none.d-md-table-cell.location(scope="col" style="width:115px;") Place
-                th.d-none.d-md-table-cell(scope="col" style="width: 64px;")
-                  span.visually-hidden Victim portrait
-                th.d-none.d-md-table-cell(scope="col") Victim
-                th.d-none.d-md-table-cell.finalBlowColumn(scope="col" style="width: 64px;")
-                  span.visually-hidden Final blow portrait
-                th.d-none.d-md-table-cell.finalBlowColumn(scope="col") Final Blow
-            tbody#killmails-list(aria-live="polite" aria-atomic="false" aria-busy="false")
+          #killlist.kill-list.table.table-sm.mb-0(role="table" aria-label="Search killmails")
+            include components/kill_list_columns.pug
+            #killmails-list(role="rowgroup" aria-live="polite" aria-atomic="false" aria-busy="false")
         #inferred-fits-result.d-none(style="min-height: 500px;" aria-live="polite" aria-atomic="false" aria-busy="false")
           include components/asearch_fits_notice.pug
           .text-muted(role="status") Loading inferred fits...
