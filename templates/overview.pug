@@ -83,11 +83,6 @@ block content
         if (($key ?? '') == 'label' && ($id ?? '') == 'npc')
           li.nav-item
             a.nav-link(href="https://nkillboard.com/" target="_blank" rel="noopener noreferrer") nKillboard
-        if (($key ?? '') == 'ship')
-          li.nav-item.d-md-none.d-xl-block
-            a.nav-link(href=('https://eveconomy.online/item/' . ($id ?? '')) style="background-color:#72ABB6;color:#fff;" target="_blank" rel="noopener noreferrer")
-              img(src="/img/eveconomy.png" alt="EVEconomy" style="width:16px;height:16px;vertical-align:middle;margin-right:4px;" loading="lazy" decoding="async" fetchpriority="low")
-              | EVEconomy
         if (($key ?? '') == 'character')
           li.nav-item.d-md-none.d-xl-block
             a.nav-link(href="https://podmail.space" style="color:#fff;" target="_blank" rel="noopener noreferrer")
