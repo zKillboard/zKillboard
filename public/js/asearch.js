@@ -1491,7 +1491,7 @@ function popEm() {
 		var tr = $("<div>").attr('role', 'row').attr('id', 'kill-' + killID).attr('data-kill-id', killID);
 		tr.append($("<div>").attr('role', 'cell').attr('aria-colspan', 7).addClass('visually-hidden').text('Loading killmail'));
 		$("#killmails-list").append(tr);
-		$.get("/cache/24hour/killlistrow/" + killID + "/", function (data) {
+		$.get("/cache/24hour/killlistrow_v3/" + killID + "/", function (data) {
 			if (rowBatch !== asearchKillRowBatch) return;
 			$("#kill-" + killID).replaceWith(data);
 			doDateCleanup();

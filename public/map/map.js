@@ -1067,7 +1067,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	async function fetchKillmailRow(killId) {
-		const response = await fetch(`/cache/24hour/killlistrow/${killId}/`, { credentials: 'same-origin' });
+		const response = await fetch(`/cache/24hour/killlistrow_v3/${killId}/`, { credentials: 'same-origin' });
 		if (!response.ok) throw new Error(`HTTP ${response.status}`);
 		const html = await response.text();
 		return parseKillmailRow(html, killId);

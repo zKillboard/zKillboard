@@ -449,8 +449,8 @@ class RouteTestSuite {
         $this->testRoute('/cache/1hour/statstopisk/', [200, 302], 'Stats top ISK 1 hour');
         $this->testRoute('/cache/24hour/statstopisk/', [200, 302], 'Stats top ISK 24 hour');
         $this->testRoute('/cache/bypass/comment/123/456/up/', [200, 404], 'Comment upvote');
-        $this->testRoute("/cache/1hour/killlistrow/{$this->realKillId}/", 200, 'Kill list row cache (REAL kill)');
-        $this->testRoute("/cache/24hour/killlistrow/{$this->realKillId}/", 200, 'Kill list row 24h cache (REAL kill)');
+        $this->testRoute("/cache/1hour/killlistrow_v3/{$this->realKillId}/", 200, 'Kill list row cache (REAL kill)');
+        $this->testRoute("/cache/24hour/killlistrow_v3/{$this->realKillId}/", 200, 'Kill list row 24h cache (REAL kill)');
         $this->testRoute('/cache/bypass/healthcheck/', 200, 'Health check');
         $this->testRoute('/cache/bypass/scan/', [200, 302, 405], 'Scan POST endpoint');
         

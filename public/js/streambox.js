@@ -36,7 +36,7 @@ async function prepKills(data) {
         for (let i = 0; i < data.length && i < maxKills; i++) {
             const killID = data[i];
 
-            let res = await fetch(`/cache/24hour/killlistrow/${killID}/`);
+            let res = await fetch(`/cache/24hour/killlistrow_v3/${killID}/`);
             let html = await res.text();
 
             temp.innerHTML = html;

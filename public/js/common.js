@@ -1563,7 +1563,7 @@ function loadLittleMail() {
         pendingLittleKillTimeout = null;
         if (generation !== spaNavigationGeneration) return;
         const killID = pendingLittleKills.shift();
-        pendingLittleKillRequest = $.get("/cache/24hour/killlistrow/" + killID + "/")
+        pendingLittleKillRequest = $.get("/cache/24hour/killlistrow_v3/" + killID + "/")
             .done(function(data) {
                 if (generation === spaNavigationGeneration) addLittleKill(data);
             })
@@ -1575,7 +1575,7 @@ function loadLittleMail() {
 }
 
 function loadKillRow(killID, rowUrl = "", retries = 0) {
-        fetch(rowUrl || "/cache/24hour/killlistrow/" + killID + "/", { credentials: 'same-origin' })
+        fetch(rowUrl || "/cache/24hour/killlistrow_v3/" + killID + "/", { credentials: 'same-origin' })
             .then(function(res) {
                 if (!res.ok) throw new Error('Failed to load kill row');
                 return res.text();

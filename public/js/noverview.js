@@ -66,7 +66,7 @@ function pre_prepKills(data) {
 }
 
 function pre_loadKillRow(killID, retries = 0) {
-	fetch(`/cache/24hour/killlistrow/${killID}/`)
+	fetch(`/cache/24hour/killlistrow_v3/${killID}/`)
 		.then(response => {
 			if (!response.ok) {
 				throw new Error(`Failed to load kill row: ${response.status}`);
