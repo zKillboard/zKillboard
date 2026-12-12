@@ -229,10 +229,10 @@ if [[ ${import_count} -eq 0 ]]; then
 fi
 
 echo "Recalculating SDE locations..."
-cd "${REPO_ROOT}/scratch"
-php sde_locations_calced.php
+php "${SCRIPT_DIR}/sde_locations_calced.php"
 
 echo "Updating type pips..."
+cd "${REPO_ROOT}/scratch"
 php pips.php
 
 mv "${remote_latest_file}" "${LOCAL_LATEST_FILE}"

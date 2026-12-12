@@ -1,6 +1,7 @@
 <?php
 
-require_once "../init.php";
+chdir(__DIR__ . '/../..');
+require_once "init.php";
 
 global $mdb;
 
@@ -273,6 +274,9 @@ foreach ($sourceCollections as $source => $sourceConfig) {
 
 		if ($type == "locationID" && isset($row['solarSystemID'])) {
 			$info_doc['solarSystemID'] = $row['solarSystemID'];
+		}
+		if ($type == "locationID" && isset($row['typeID'])) {
+			$info_doc['typeID'] = (int) $row['typeID'];
 		}
 
 		$information_bulkOps[] = [
