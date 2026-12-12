@@ -65,7 +65,7 @@ while (time() < $deadline) {
 
 function calcTop($row)
 {
-    global $mdb;
+    global $mdb, $redis;
 
     if (@$row['id'] == 0 || @$row['type'] == null) {
         $mdb->removeField('statistics', $row, 'calcAlltime');
@@ -107,4 +107,6 @@ function calcTop($row)
 
     $mdb->set('statistics', ['_id' => $row['_id']], ['topAllTime' => $topLists, 'topIskKills' => $topKills, 'allTimeSum' => $currentSum, 'nextTopRecalc' => $nextTopRecalc, 'calcAlltime' => false]);
     $mdb->removeField('statistics', $row, 'calcAlltime');
+    $pageType = str_replace(['shipTypeID', 'solarSystemID', 'ID'], ['ship', 'system', ''], $row['type']);
+    $redis->sadd('queueCacheUrls', "https://zkillboard.com/$pageType/" . rawurlencode((string) $row['id']) . '/topalltime/');
 }
