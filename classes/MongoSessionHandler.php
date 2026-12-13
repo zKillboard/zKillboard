@@ -67,7 +67,8 @@ class MongoSessionHandler implements SessionHandlerInterface {
     public function write($id, $data) {
         global $hostname, $ip;
 
-        if ($data == 'slim.flash|a:0:{}') return true;
+        // An overlapping anonymous request must not erase a login's saved session.
+        if ($data === '' || $data === 'slim.flash|a:0:{}') return true;
 
         try {
             $this->collection->updateOne(
