@@ -38,7 +38,12 @@ function handler($request, $response, $args, $container) {
     $resultKey = "zkb:api:result:$key";
 
     $return = $redis->get($resultKey);
-    if ($return == null || $return == "") {
+    if ($return) {
+        $return = unserialize($return);
+    } elseif (isset($parameters['killID'])) {
+        $return = Feed::getKills($parameters);
+        $redis->setex($resultKey, 60, serialize($return));
+    } else {
         if ($redis->set("zkb:api:status:$key", "PENDING", ['nx', 'ex' => 60])) {
             $redis->setex("zkb:api:params:$key", 61, serialize($parameters));
             $mdb->insert('queues', ['queue' => 'queueAPI', 'value' => $key, 'created' => Mdb::now()]);
@@ -46,9 +51,9 @@ function handler($request, $response, $args, $container) {
     
         while ($redis->get("zkb:api:status:$key") == "PENDING") usleep(100000);
         $return = $redis->get($resultKey);
+        $return = $return ? unserialize($return) : false;
     }
 
-    $return = $return ? unserialize($return) : false;
     if (!is_array($return)) {
         $response->getBody()->write(json_encode(['error' => 'API result unavailable, please try again later']));
         return $response->withStatus(503)->withHeader('Cache-Control', 'no-store')->withHeader('Content-Type', 'application/json; charset=utf-8')->withHeader('Cache-Tag', 'www,api,error');
