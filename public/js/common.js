@@ -28,6 +28,41 @@ function showModal(selector) {
     modalInstance.show();
 }
 
+const accountToggle = document.getElementById("usermenu-dropdown");
+if (accountToggle) {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const accountMenu = document.getElementById("char-loggedin");
+    function updateAccountMenu() {
+        if (desktop.matches) {
+            accountToggle.after(accountMenu);
+            accountToggle.dataset.bsToggle = "dropdown";
+        } else {
+            bootstrap.Dropdown.getInstance(accountToggle)?.hide();
+            document.querySelector("#navbar-account .offcanvas-body").append(accountMenu);
+            accountToggle.dataset.bsToggle = "offcanvas";
+        }
+    }
+    updateAccountMenu();
+    desktop.addEventListener("change", updateAccountMenu);
+}
+
+document.querySelectorAll("#navibar .offcanvas").forEach(drawer => {
+    let start;
+    drawer.addEventListener("touchstart", event => {
+        start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    drawer.addEventListener("touchend", event => {
+        if (!start || !drawer.classList.contains("show")) return;
+        const end = event.changedTouches[0];
+        const dx = end.clientX - start.clientX;
+        const dy = end.clientY - start.clientY;
+        const distance = drawer.classList.contains("offcanvas-start") ? -dx : dx;
+        if (distance > 60 && distance > 2 * Math.abs(dy)) {
+            bootstrap.Offcanvas.getInstance(drawer)?.hide();
+        }
+    });
+});
+
 $(document).ready(function () {	
 	setTime();
 	setInterval(hamsterNoZkill, 5 * 60 * 1000);
@@ -983,10 +1018,8 @@ function hasReusedSpaScript(reusedScripts, pathname) {
 }
 
 function collapseMobileNav() {
-    const nav = document.getElementById("navbar-main");
-    if (!nav || !window.bootstrap) return;
-    const collapse = bootstrap.Collapse.getInstance(nav);
-    if (collapse) collapse.hide();
+    const nav = document.querySelector("#navibar .offcanvas.show");
+    if (nav && window.bootstrap) bootstrap.Offcanvas.getInstance(nav)?.hide();
 }
 
 function fullNavigate(href) {

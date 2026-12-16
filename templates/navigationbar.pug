@@ -5,104 +5,114 @@
 - $navAllianceName = $navName($tracker_alliance ?? [], $allianceID ?? 0, 'your alliance');
 nav.navbar.navbar-expand-md.navbar-dark.bg-black(style="margin-bottom: 0px;")
   .nav-mobile-shell.d-flex.align-items-center
-    button.navbar-toggler.openMenu.d-md-none.me-2(type="button" data-bs-toggle="collapse" data-bs-target="#navbar-main" aria-controls="navbar-main" aria-expanded="false" aria-label="Toggle navigation")
+    button.navbar-toggler.openMenu.d-md-none.me-2(type="button" data-bs-toggle="offcanvas" data-bs-target="#navbar-main" aria-controls="navbar-main" aria-label="Toggle navigation")
       span.navbar-toggler-icon
     a.navbar-brand.me-2(href="/")
       img.zkblogo.zkb-nav-logo(src="/img/logo_cropped_32.png" alt="")
       | z
       span.d-none.d-md-inline Killboard
 
-    #navbar-main.collapse.navbar-collapse.navbar-main.me-md-2
-      ul.navbar-nav.me-auto.mb-2.mb-md-0
-        li.nav-item.dropdown
-          button.nav-link.dropdown-toggle(type="button" data-bs-toggle="dropdown" aria-expanded="false")
-            i.fas.fa-compass.me-1(aria-hidden="true")
-            | Explore
-          ul.dropdown-menu.asclicks.nav-menu-dropdown
-            li.nav-menu-column
-              h6.dropdown-header Search & Rankings
-              a.dropdown-item(href="/asearch/") Advanced Search
-              a.dropdown-item(href="/labels/") Labels Explorer
-              a.dropdown-item(href="/character/ranks/k/all/alltime/1/") Top Ranks
-              a.dropdown-item(href="/trophies/") Trophy Leaderboard
-              a.dropdown-item(href="/fits/") Inferred Fits
-              a.dropdown-item(href="https://eveship.fit/" target="_blank" rel="noopener noreferrer") EVEShip.fit
-              hr.dropdown-divider
-              h6.dropdown-header Kill Reports
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-atShip', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) AT Ships
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-isk:5b+', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Top Kills (5b+)
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-isk:10b+', 'label-isk:100b+', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Big Kills (10b+)
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-capital', 'label-pvp', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Capitals
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-cat:65', 'label-pvp', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Structures
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:abyssal', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Abyssal
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:abyssal', 'label-pvp', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Abyssal PvP
-              a.dropdown-item(href=($date === '0401' ? '/character/790738490/' : $asearchHref(['buttons' => ['week', 'rolling', 'label-awox', 'sort-date', 'sort-desc', 'page1', 'victimsonly']]))) Awox
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-ganked', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Ganked
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-solo', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Solo
-              a.dropdown-item(href="/bigisk/") Big ISK
-            li.nav-menu-column
-              h6.dropdown-header Universe
-              a.dropdown-item(href="/market/44992/") EVE Market
-              a.dropdown-item(href="/campaigns/") Public Campaigns
-              a.dropdown-item(href="/sovereignty/") Sovereignty
-              hr.dropdown-divider
-              h6.dropdown-header Space
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:highsec', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Highsec
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:lowsec', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Lowsec
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:nullsec', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Nullsec
-              a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:w-space', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) W-Space
-              a.dropdown-item(href="/asearchsaved/68a46dfdda54f9254e0bf0e6/") Pochven
-              hr.dropdown-divider
-              h6.dropdown-header Conflicts
-              a.dropdown-item(href=$asearchHref(['buttons' => ['togglefilters', 'week', 'rolling', 'attackers-and', 'either-and', 'victims-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'attackers' => [['type' => 'factionID', 'id' => '500001']], 'victims' => [['type' => 'factionID', 'id' => '500004']]])) Caldari vs Gallente
-              a.dropdown-item(href=$asearchHref(['buttons' => ['togglefilters', 'week', 'rolling', 'attackers-and', 'either-and', 'victims-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'attackers' => [['type' => 'factionID', 'id' => '500003']], 'victims' => [['type' => 'factionID', 'id' => '500002']]])) Amarr vs Minmatar
-              a.dropdown-item(href="/wars/") Wars
-              a.dropdown-item(href="/war/eligible/") War Eligible
-              hr.dropdown-divider
-              h6.dropdown-header Highlights
-              a.dropdown-item(href="/kills/sponsored/") Sponsored
-              a.dropdown-item(href="/top/lasthour/all/") Hourly Stats
-              a.dropdown-item(href="/ztop/") zTop
-        li#tracker-menu.nav-item.dropdown
-          button.nav-link.dropdown-toggle(type="button" data-bs-toggle="dropdown" aria-expanded="false")
-            i.fas.fa-eye.me-1(aria-hidden="true")
-            | Tracker
-          ul#tracker-dropdown.dropdown-menu
-            li
-              span.dropdown-item-text Please log in first.
-        li#postExternalMail.nav-item
-          a.nav-link(href="/post/")
-            i.fas.fa-upload.me-1(aria-hidden="true")
-            | Post
-        li#marketplacelink.nav-item
-          a.nav-link(href="/market/44992/" aria-label="Marketplace" title="Marketplace")
-            i.fas.fa-store(aria-hidden="true")
-        li#maplink.nav-item
-          a.nav-link(href="/map/index.html" target="_blank" rel="noopener noreferrer" aria-label="Universe map" title="Universe map")
-            i.fas.fa-map(aria-hidden="true")
-        li.nav-item.d-none.d-md-block
-          a.nav-link(href="/scanalyzer/" aria-label="Scanalyzer" title="Scanalyzer")
-            span.scanalyzer(aria-hidden="true") &#128924;
-        li.nav-item.d-none.d-md-block
-          a.nav-link(href="/information/payments/" aria-label="Payments" title="Payments")
-            img.zkb-nav-logo(src="/img/gold_logo_cropped_32.png" alt="Payments")
-        if ($statslink ?? false)
-          li.nav-item
-            a.nav-link(href=$statslink) Stats
+    #navbar-main.offcanvas.offcanvas-start.navbar-main.me-md-2.bg-black(tabindex="-1" aria-label="Navigation")
+      .offcanvas-header.border-bottom.ps-2
+        button.navbar-toggler.me-2(type="button" data-bs-dismiss="offcanvas" aria-label="Close navigation")
+          span.navbar-toggler-icon
+        a.navbar-brand.ms-0.p-0(href="/")
+          img.zkblogo.zkb-nav-logo(src="/img/logo_cropped_32.png" alt="")
+          | zKillboard
+        button.btn-close(type="button" data-bs-dismiss="offcanvas" aria-label="Close navigation")
+      .offcanvas-body.flex-md-grow-1
+        ul.navbar-nav.me-auto.mb-2.mb-md-0
+          li.nav-item.dropdown
+            button.nav-link.dropdown-toggle(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+              i.fas.fa-compass.me-1(aria-hidden="true")
+              | Explore
+            ul.dropdown-menu.asclicks.nav-menu-dropdown
+              li.nav-menu-column
+                h6.dropdown-header Search & Rankings
+                a.dropdown-item(href="/asearch/") Advanced Search
+                a.dropdown-item(href="/labels/") Labels Explorer
+                a.dropdown-item(href="/character/ranks/k/all/alltime/1/") Top Ranks
+                a.dropdown-item(href="/trophies/") Trophy Leaderboard
+                a.dropdown-item(href="/fits/") Inferred Fits
+                a.dropdown-item(href="https://eveship.fit/" target="_blank" rel="noopener noreferrer") EVEShip.fit
+                hr.dropdown-divider
+                h6.dropdown-header Kill Reports
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-atShip', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) AT Ships
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-isk:5b+', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Top Kills (5b+)
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-isk:10b+', 'label-isk:100b+', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Big Kills (10b+)
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-capital', 'label-pvp', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Capitals
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-cat:65', 'label-pvp', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Structures
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:abyssal', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Abyssal
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:abyssal', 'label-pvp', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Abyssal PvP
+                a.dropdown-item(href=($date === '0401' ? '/character/790738490/' : $asearchHref(['buttons' => ['week', 'rolling', 'label-awox', 'sort-date', 'sort-desc', 'page1', 'victimsonly']]))) Awox
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-ganked', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Ganked
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-solo', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Solo
+                a.dropdown-item(href="/bigisk/") Big ISK
+              li.nav-menu-column
+                h6.dropdown-header Universe
+                a.dropdown-item(href="/market/44992/") EVE Market
+                a.dropdown-item(href="/campaigns/") Public Campaigns
+                a.dropdown-item(href="/sovereignty/") Sovereignty
+                hr.dropdown-divider
+                h6.dropdown-header Space
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:highsec', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Highsec
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:lowsec', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Lowsec
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:nullsec', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) Nullsec
+                a.dropdown-item(href=$asearchHref(['buttons' => ['week', 'rolling', 'label-loc:w-space', 'sort-date', 'sort-desc', 'page1', 'victimsonly']])) W-Space
+                a.dropdown-item(href="/asearchsaved/68a46dfdda54f9254e0bf0e6/") Pochven
+                hr.dropdown-divider
+                h6.dropdown-header Conflicts
+                a.dropdown-item(href=$asearchHref(['buttons' => ['togglefilters', 'week', 'rolling', 'attackers-and', 'either-and', 'victims-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'attackers' => [['type' => 'factionID', 'id' => '500001']], 'victims' => [['type' => 'factionID', 'id' => '500004']]])) Caldari vs Gallente
+                a.dropdown-item(href=$asearchHref(['buttons' => ['togglefilters', 'week', 'rolling', 'attackers-and', 'either-and', 'victims-and', 'sort-date', 'sort-desc', 'page1', 'allinvolved'], 'attackers' => [['type' => 'factionID', 'id' => '500003']], 'victims' => [['type' => 'factionID', 'id' => '500002']]])) Amarr vs Minmatar
+                a.dropdown-item(href="/wars/") Wars
+                a.dropdown-item(href="/war/eligible/") War Eligible
+                hr.dropdown-divider
+                h6.dropdown-header Highlights
+                a.dropdown-item(href="/kills/sponsored/") Sponsored
+                a.dropdown-item(href="/top/lasthour/all/") Hourly Stats
+                a.dropdown-item(href="/ztop/") zTop
+          li#tracker-menu.nav-item.dropdown
+            button.nav-link.dropdown-toggle(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+              i.fas.fa-eye.me-1(aria-hidden="true")
+              | Tracker
+            ul#tracker-dropdown.dropdown-menu
+              li
+                span.dropdown-item-text Please log in first.
+          li#postExternalMail.nav-item
+            a.nav-link(href="/post/")
+              i.fas.fa-upload.me-1(aria-hidden="true")
+              | Post
+          li#marketplacelink.nav-item
+            a.nav-link(href="/market/44992/" aria-label="Marketplace" title="Marketplace")
+              i.fas.fa-store(aria-hidden="true")
+              span.d-md-none.ms-1 Marketplace
+          li#maplink.nav-item
+            a.nav-link(href="/map/index.html" target="_blank" rel="noopener noreferrer" aria-label="Universe map" title="Universe map")
+              i.fas.fa-map(aria-hidden="true")
+              span.d-md-none.ms-1 Universe map
+          li.nav-item.d-none.d-md-block
+            a.nav-link(href="/scanalyzer/" aria-label="Scanalyzer" title="Scanalyzer")
+              span.scanalyzer(aria-hidden="true") &#128924;
+          li.nav-item.d-none.d-md-block
+            a.nav-link(href="/information/payments/" aria-label="Payments" title="Payments")
+              img.zkb-nav-logo(src="/img/gold_logo_cropped_32.png" alt="Payments")
+          if ($statslink ?? false)
+            li.nav-item
+              a.nav-link(href=$statslink) Stats
 
-      ul.navbar-nav.ms-auto.mb-2.mb-md-0.d-none.d-md-flex
-        li#noliveupdates.nav-item.d-none
-          a.nav-link(href="/information/payments/" style="color: red; text-decoration: line-through;") LIVE UPDATES DISABLED
-        li.nav-item.liveupdates.d-none.d-lg-block
-          a#lasthour.nav-link.text-end.text-nowrap(href="/top/lasthour/all/" rel="tooltip" title="Kills added this hour" aria-label="Kills added this hour") &nbsp;
-        li.nav-item.liveupdates.d-none.d-lg-block
-          span.nav-link.text-end.text-nowrap(rel="tooltip" title="Tranquility Status" role="status" aria-live="polite" aria-atomic="true")
-            span#tqStatus
-              span#tqStatusDetail
-              span#tqCount
-        li.nav-item.d-none.d-xl-block
-          a.nav-link.text-end.text-nowrap(href="/ztop/" rel="tooltip" title="Eve Time" aria-label="Eve Time")
-            #my_clock
+        ul.navbar-nav.ms-auto.mb-2.mb-md-0.d-none.d-md-flex
+          li#noliveupdates.nav-item.d-none
+            a.nav-link(href="/information/payments/" style="color: red; text-decoration: line-through;") LIVE UPDATES DISABLED
+          li.nav-item.liveupdates.d-none.d-lg-block
+            a#lasthour.nav-link.text-end.text-nowrap(href="/top/lasthour/all/" rel="tooltip" title="Kills added this hour" aria-label="Kills added this hour") &nbsp;
+          li.nav-item.liveupdates.d-none.d-lg-block
+            span.nav-link.text-end.text-nowrap(rel="tooltip" title="Tranquility Status" role="status" aria-live="polite" aria-atomic="true")
+              span#tqStatus
+                span#tqStatusDetail
+                span#tqCount
+          li.nav-item.d-none.d-xl-block
+            a.nav-link.text-end.text-nowrap(href="/ztop/" rel="tooltip" title="Eve Time" aria-label="Eve Time")
+              #my_clock
 
     .flex-grow-1.d-md-none
 
@@ -114,38 +124,34 @@ nav.navbar.navbar-expand-md.navbar-dark.bg-black(style="margin-bottom: 0px;")
 
     ul.navbar-nav.nav-user-shell.flex-row
       li#usermenu.nav-item.dropdown
-        button#usermenu-dropdown.nav-link.dropdown-toggle.btn.btn-link.border-0.bg-transparent(type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu")
+        button#usermenu-dropdown.nav-link.dropdown-toggle.btn.btn-link.border-0.bg-transparent(type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu" data-bs-target="#navbar-account")
           img#char-image(src="/img/transparent_32.png" style="height: 32px; width: 32px; padding: 0px; margin: 0px;" alt="")
         ul#char-loggedin.dropdown-menu.dropdown-menu-end
-          li#username.dropdown-header(style="font-weight: bold;")= $sessionusername ?? ''
           li.forloggedout
             a#dls-login.dropdown-item(href="/ccpoauth2/")
               img(src="/img/ssologin.png" alt="Log in with EVE Online SSO")
-          li.forloggedin.d-none.d-sm-block.px-3.py-1
-            a#nav-character-link.d-inline-block(href=('/character/' . ($characterID ?? 0) . '/') aria-label=('View ' . $navCharacterName))
-              img.char-image.eveimage.img-rounded(src="/img/transparent_32.png" style="margin-left: 10px;" alt=($navCharacterName . ' portrait'))
-          li.forloggedin.d-none.d-sm-flex.px-3.py-1(style="margin-left: 10px;")
-            a#nav-corporation-link.d-inline-block(href=('/corporation/' . ($corporationID ?? 0) . '/') aria-label=('View ' . $navCorporationName))
-              img.corp-image.eveimage.img-rounded(src="/img/transparent_32.png" alt=($navCorporationName . ' logo'))
-            a#nav-alliance-link.d-inline-block(href=('/alliance/' . ($allianceID ?? 0) . '/') aria-label=('View ' . $navAllianceName))
-              img.alli-image.eveimage.img-rounded(src="/img/transparent_32.png" alt=($navAllianceName . ' logo'))
+          li.forloggedin.d-none
+            .nav-profile.px-3.py-1
+              #username.dropdown-header.px-0.fw-bold.text-wrap= $sessionusername ?? ''
+              a#nav-character-link.d-inline-block(href=('/character/' . ($characterID ?? 0) . '/') aria-label=('View ' . $navCharacterName))
+                img.char-image.eveimage.img-rounded(src="/img/transparent_32.png" alt=($navCharacterName . ' portrait'))
+              .d-flex.gap-2.mt-md-2
+                a#nav-corporation-link(href=('/corporation/' . ($corporationID ?? 0) . '/') aria-label=('View ' . $navCorporationName))
+                  img.corp-image.eveimage.img-rounded(src="/img/transparent_32.png" alt=($navCorporationName . ' logo'))
+                a#nav-alliance-link(href=('/alliance/' . ($allianceID ?? 0) . '/') aria-label=('View ' . $navAllianceName))
+                  img.alli-image.eveimage.img-rounded(src="/img/transparent_32.png" alt=($navAllianceName . ' logo'))
           li.forloggedin.d-none
             hr.dropdown-divider
-          li.forloggedin.d-none
-            a.dropdown-item(href="/account/api/") API
-          li.forloggedin.d-none
-            a.dropdown-item(href="/account/log/") Log
-          li.forloggedin.d-none
-            a.dropdown-item(href="/account/sponsored/") Sponsored Ships
-          li.forloggedin.d-none
-            a.dropdown-item(href="/account/payments/") Payments
-          li.forloggedin.d-none
-            a.dropdown-item(href="/account/campaigns/") Your Campaigns
-          li.forloggedin.d-none
             a.dropdown-item(href="/account/") Settings
+            a.dropdown-item(href="/account/api/") API
+            a.dropdown-item(href="/account/log/") Log
+            hr.dropdown-divider
+            a.dropdown-item(href="/account/campaigns/") Your Campaigns
+            a.dropdown-item(href="/account/sponsored/") Sponsored Ships
+            a.dropdown-item(href="/account/payments/") Payments
           li
             hr.dropdown-divider
-          li.dropdown-header.d-none.d-sm-block Support
+          li.dropdown-header Support
           li
             a.dropdown-item(href=($discordServer ?? '') target="_blank" rel="noopener noreferrer")
               | Discord 
@@ -156,6 +162,11 @@ nav.navbar.navbar-expand-md.navbar-dark.bg-black(style="margin-bottom: 0px;")
             hr.dropdown-divider
           li.forloggedin.d-none
             a.dropdown-item(href="/account/logout/") Logout
+        #navbar-account.offcanvas.offcanvas-end.bg-black.d-md-none(tabindex="-1" aria-labelledby="account-title")
+          .offcanvas-header.border-bottom
+            h5#account-title.offcanvas-title Account
+            button.btn-close(type="button" data-bs-dismiss="offcanvas" aria-label="Close account menu")
+          .offcanvas-body
         if (($characterID ?? -1) == 0)
           ul#char-loggedout.dropdown-menu.dropdown-menu-end
             li
