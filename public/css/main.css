@@ -1780,6 +1780,7 @@ code {
 	color: #ddd;
 }
 
+#home-activity svg:focus:not(:focus-visible),
 #history-trend:focus:not(:focus-visible) {
 	outline: none;
 }

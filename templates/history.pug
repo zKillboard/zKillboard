@@ -2,34 +2,39 @@ extends base.pug
 
 block vars
   - $pageTitle = 'Monthly History';
-  - $description = 'Compare monthly kills and ISK lost across New Eden for any two years.';
+  - $description = 'Compare monthly kills and ISK lost across New Eden over consecutive 12-month periods.';
 
 block title
   include components/title.pug
 
 block content
-  .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2.my-3
+  .d-flex.flex-wrap.align-items-baseline.gap-2.my-3
     h1.h3.m-0 Monthly History
-    span.small.text-body-secondary Calendar months · UTC
+    span.small.text-body-secondary (work in progress)
   if (empty($months))
     p No monthly figures are available yet.
   else
-    #monthly-history(data-months=json_encode($months))
-      .d-flex.flex-wrap.justify-content-between.align-items-center.gap-2.mb-4
+    #monthly-history(data-months=json_encode($months) data-regions=json_encode($regions))
+      .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2.mt-3.mb-2
+        .d-flex.align-items-center.gap-3
+          h2.h4.m-0 Monthly trend
+          small#history-average.text-white
+        small#history-range
+      svg#history-trend.w-100.d-block(height="117" role="slider" tabindex="0" aria-valuemin="0" style="touch-action: pan-y; user-select: none" aria-label="24-month comparison window")
+      output#history-point.d-block.small.text-center.mb-3
+      .d-flex.flex-wrap.align-items-center.gap-2.mb-2
         .btn-group.btn-group-sm(role="group" aria-label="Metric")
           each $name, $key in ['kills' => 'Kills', 'daily' => 'Kills per day', 'isk' => 'ISK lost', 'value' => 'ISK per kill']
             button.btn.btn-secondary(type="button" data-metric=$key)= $name
-        .d-flex.align-items-center.gap-2
-          label(for="history-year") Compare
-          select#history-year.form-select.form-select-sm.w-auto
-          span vs
-          select#history-prior.form-select.form-select-sm.w-auto(aria-label="Comparison year")
+        select#history-metric.form-select.form-select-sm.w-auto(aria-label="More monthly metrics")
+          option(value="") More metrics
+      p#history-definition.small.text-body-secondary.mb-2
       .row.gy-4.gx-0.gx-lg-4
         .col-lg-8
           .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
             h2#history-heading.h4.m-0 Year comparison
             small#history-legend
-          output#history-detail.d-block.my-2
+          output#history-detail.d-flex.flex-wrap.column-gap-3.my-2
           svg#history-bars.w-100.d-block(height="216" role="group" aria-label="Monthly comparison")
           h3.h5.mx-0.mt-4.mb-2 Change by month
           svg#history-change.w-100(height="125" aria-label="Percentage change relative to the comparison year")
@@ -44,14 +49,43 @@ block content
                 th Change
             tbody
           small#history-note.d-block.mt-2
-      .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2.mt-4.mb-2
-        .d-flex.align-items-center.gap-3
-          h2.h4.m-0 Monthly trend
-          small#history-average.text-white
-        small#history-range
-      svg#history-trend.w-100.d-block(height="175" role="slider" tabindex="0" aria-valuemin="0" style="touch-action: pan-y; user-select: none" aria-label="24-month comparison window")
-      output#history-point.d-block.small.text-center.mb-3
-      p.small.text-body-secondary Select a comparison bar or month name to open Advanced Search. Partial months are excluded from percentage changes. A dash indicates unavailable data.
+      if ($detailsUpdated)
+        section#history-breakdown.mt-4
+          h2.h4.m-0 Monthly breakdown
+          p.small.text-body-secondary.my-2= 'Updated ' . $detailsUpdated
+          output#history-coverage.d-block.mb-3
+          .row.g-3
+            .col-lg-8
+              .d-flex.flex-wrap.align-items-center.gap-2.mb-2
+                label(for="history-split") Share by
+                select#history-split.form-select.form-select-sm.w-auto
+                  option(value="space") Security space
+                  option(value="zones") Time zone
+                  option(value="fleet") PvP attacker count
+                  option(value="combat") PvP and NPC losses
+                  option(value="loot") Dropped and destroyed ISK
+                small#history-period.ms-auto
+              svg#history-area.w-100.d-block(height="210" role="img" style="cursor: pointer; touch-action: pan-y")
+              #history-key.d-flex.flex-wrap.gap-3.small.my-2
+              small Hover to inspect a month. Select it to end the 24-month window there.
+            .col-lg-4
+              h3.h5.mx-0.mt-0 Top regions by PvP kills
+              table.table.table-sm.text-end
+                thead
+                  tr
+                    th #
+                    th.text-start Region
+                    th Kills
+                    th Rank change
+                tbody#history-regions
+          details.mb-3.small
+            summary How these figures are counted
+            p.mt-2 PvP counts exclude NPC kills and padding. Active characters include attackers and victims. Corporations exclude NPC corporations. Each participant counts once per month.
+            p First-time and returning characters are based on recorded PvP. Region ranks compare the top ten with the preceding month.
+            p Attacker counts include all attackers listed on each PvP killmail.
+        hr
+
+      p.small.text-body-secondary Select a comparison bar or month name to open Advanced Search. For partial months, prior-year totals are prorated by elapsed days, including today. A dash indicates unavailable data.
 
 block script
   script(defer src=('/js/history.js?v=' . ($version ?? '')))

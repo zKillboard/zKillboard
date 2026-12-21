@@ -34,6 +34,7 @@ function handler($request, $response, $args, $container) {
 	$activePvP = json_decode($redis->get('zkb:activePvp'));
 
 	$data = array(
+		'homeActivity' => $redis->get('zkb:homeActivity'),
 		'highlightKills' => json_decode($kvc->get('zkb:highlightKills', '[]'), true),
 		'topPods' => $topPods, 
 		'topIsk' => $topIsk, 
