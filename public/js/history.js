@@ -165,7 +165,7 @@ function zkbInitHistory() {
             const partial = months[key]?.partialDays;
             const actual = values[priorKey];
             const prorated = partial && prorate && value != null && actual != null;
-            const prior = prorated ? actual * partial / calendarDays(key) : actual;
+            const prior = prorated ? actual * (partial - 1) / calendarDays(key) : actual;
             const diff = value != null && prior > 0 ? (value / prior - 1) * 100 : null;
             return { name, key, priorKey, value, prior, actual, partial, prorated, diff };
         }).filter(row => row.value != null || row.prior != null);
