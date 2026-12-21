@@ -52,7 +52,7 @@ You can also enable corporation killmails if you're a Director or CEO.
 **No. Killmails are never removed from zKillboard.**
 
 Here's why:
-- Once posted, killmails are distributed to dozens of other services via RedisQ
+- Once a killmail is public, other services can save a copy through the [R2Z2 live feed](/api/docs/#archives).
 - Removing it here won't erase the fact that it happened
 - Even if CCP reimbursed your ship, the killmail still exists in-game and in CCP's database
 - It's part of New Eden's permanent history
@@ -297,6 +297,6 @@ zKillboard does not contain personally identifiable information. If you created 
 
 **Check out:**
 - [About zKillboard](/information/about/)
-- [API Documentation](https://github.com/zKillboard/zKillboard/wiki)
+- [API Documentation](https://zkillboard.com/api/docs/)
 - [Legal Information](/information/legal/)
 - [GitHub Repository](https://github.com/zKillboard/zKillboard)

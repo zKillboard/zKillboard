@@ -228,7 +228,7 @@ class Util
 					if (substr($value, 0, 1) === "0") dire("Do not prefix values with 0");
 					$time = strtotime($value);
 					if (strpos($uri, "region") !== false) {
-						dire("Cannot use startTime/endTime with this entity, use the /api/history/ or RedisQ intead");
+						dire("Cannot use startTime/endTime with this entity. Use /api/history/{date}/ or the R2Z2 archives. See https://zkillboard.com/api/docs/#archives");
 					}
 					if ($time < 0) {
 						dire("$value is not a valid time format");
@@ -250,7 +250,7 @@ class Util
 					break;
 				case 'beforeKillID':
 				case 'afterKillID':
-					dire("$key has been permanently disabled - please use page, RedisQ, the websocket, or the history endpoint instead.");
+					dire("$key has been permanently disabled. Use page for pagination, R2Z2 for live killmails, or /api/history/{date}/ for historical data.");
 					break;
 				case 'killID':
 					$value = array_shift($split);

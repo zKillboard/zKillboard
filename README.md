@@ -44,4 +44,4 @@ zKillboard matured, gained a loyal user base—and, inevitably, some haters. Eve
 
 In the following year, Squizz began exploring NoSQL databases, which better suited the scale and structure of killmail data. After two months of intense development and major database changes, the repository was made public with full NoSQL support.
 
-With the shutdown of eve-kill.net and Battleclinic in the years leading up to 2015, Squizz committed to ensuring all collected killmails remained accessible to the public. Various APIs and killmail data dumps are available—see the Wiki for details.
+With the shutdown of eve-kill.net and Battleclinic in the years leading up to 2015, Squizz committed to ensuring all collected killmails remained accessible to the public. See the [API documentation](https://zkillboard.com/api/docs/) for available endpoints and killmail archives.

@@ -183,7 +183,7 @@ class MongoFilter
                 case 'pastSeconds':
                     $value = min($value, (90 * 86400));
                     $value = max(0, $value);
-                    if ($value % 3600 != 0) throw new Exception("pastSeconds must be in increments of 3600 - use redisq or the websocket if you want up to the second killmails https://github.com/zKillboard/zKillboard/wiki");
+                    if ($value % 3600 != 0) throw new Exception("pastSeconds must be in increments of 3600. For live killmails, use R2Z2. See https://zkillboard.com/api/docs/#archives");
                     $and[] = ['dttm' => ['$gte' => new MongoDB\BSON\UTCDateTime((time() - $value) * 1000)]];
                     break;
                 case 'beforeKillID':

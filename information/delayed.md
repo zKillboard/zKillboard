@@ -56,7 +56,7 @@ When a killmail is delayed:
 
 - ❌ **Won't appear** on zKillboard's website
 - ❌ **Won't appear** in API queries
-- ❌ **Won't appear** in RedisQ feed
+- ❌ **Won't appear** in the [R2Z2 live feed](/api/docs/#archives)
 - ❌ **Won't appear** in search results or stats
 
 When the delay expires:

@@ -43,7 +43,7 @@ This guide outlines the features and capabilities of zKillboard based on codebas
 - **Manual Posting**: Users can submit killmails via killmail hash or ESI URL
 - **Corporate API**: Corporation-level killmail collection with appropriate scopes
 - **War Killmails**: Automatic collection of war-related killmails
-- **RedisQ Integration**: Killmail streaming system
+- The **R2Z2 live feed** lets third-party tools retrieve newly published killmails.
 - **Queue Processing**: Background processing system for incoming killmails
 - **Validation System**: Automated verification against EVE's official data
 - **Delayed Killmails**: Configurable delays (ASAP, 1h, 3h, 8h, 24h, 72h) for strategic operations
@@ -335,11 +335,9 @@ This guide outlines the features and capabilities of zKillboard based on codebas
 - **Error Handling**: Comprehensive error responses and logging
 - **IP-based Limiting**: Protection against abuse and overuse
 
-### RedisQ Integration
-- **Killmail Streaming**: Killmail streaming via Redis Queue
-- **External Tool Support**: Integration for third-party applications
-- **Webhook System**: Support for external webhook integrations
-- **Queue Management**: Efficient queue processing and distribution
+### R2Z2 live feed and archives
+- **Live feed** — Fetch new killmails in sequence, each with the original ESI data and zKillboard metadata.
+- **Daily archives** — Download a full day of killmails for historical analysis.
 
 ---
 
@@ -406,7 +404,7 @@ This guide outlines the features and capabilities of zKillboard based on codebas
 ### Developer Support
 - **API Documentation**: Comprehensive API documentation
 - **GitHub Repository**: Open source code and contribution guidelines
-- **RedisQ Documentation**: Killmail streaming documentation
+- [R2Z2 documentation](/api/docs/#archives) covers the live feed and daily archives.
 - **Webhook Examples**: Sample implementations for webhooks
 
 ---
