@@ -72,8 +72,17 @@ function zkbInitHistory() {
     const split = root.querySelector('#history-split');
     const regions = JSON.parse(root.dataset.regions);
     if (split) split.onchange = renderBreakdown;
-    let metric, values, keys, color, text, timeline, unitType;
-    let start = 0;
+    // Keep the same calendar window when a metric has gaps.
+    const keys = Object.keys(months).map(Number);
+    const timeline = [];
+    const date = new Date(Date.UTC(Math.floor(keys.at(-1) / 100), keys.at(-1) % 100 - 1, 1));
+    while (timeline.length < 24 || timeline.at(-1) > keys[0]) {
+        timeline.push(date.getUTCFullYear() * 100 + date.getUTCMonth() + 1);
+        date.setUTCMonth(date.getUTCMonth() - 1);
+    }
+    timeline.reverse();
+    let start = timeline.length - 24;
+    let metric, values, color, text, unitType;
 
     function describe(key) {
         return names[key % 100 - 1] + ' ' + yearNumber.format(Math.floor(key / 100)) + (months[key]?.partialDays ? ' (partial)' : '');
@@ -115,7 +124,6 @@ function zkbInitHistory() {
     }
 
     function selectMetric(next) {
-        const first = timeline?.[start];
         metric = next;
         more.value = metrics[metric] ? metric : '';
         unitType = metrics[metric]?.[1] || (metric === 'isk' || metric === 'value' ? 'isk' : 'count');
@@ -132,17 +140,6 @@ function zkbInitHistory() {
             if (metric === 'value' && row.isk != null && row.kills) value = row.isk / row.kills;
             if (value != null) values[key] = value;
         }
-        keys = Object.keys(values).map(Number);
-        // Keep gaps on the time axis, even when fewer than 24 months have data.
-        timeline = [];
-        const date = new Date(Date.UTC(Math.floor(keys.at(-1) / 100), keys.at(-1) % 100 - 1, 1));
-        while (timeline.length < 24 || timeline.at(-1) > keys[0]) {
-            timeline.push(date.getUTCFullYear() * 100 + date.getUTCMonth() + 1);
-            date.setUTCMonth(date.getUTCMonth() - 1);
-        }
-        timeline.reverse();
-        const index = timeline.indexOf(first);
-        start = Math.max(0, Math.min(index < 0 ? timeline.length : index, timeline.length - 24));
         for (const button of buttons) {
             const active = button.dataset.metric === metric;
             button.setAttribute('aria-pressed', active);
@@ -170,8 +167,8 @@ function zkbInitHistory() {
             const prior = prorated ? actual * (partial - 1) / calendarDays(key) : actual;
             const diff = value != null && prior > 0 ? (value / prior - 1) * 100 : null;
             return { name, key, priorKey, value, prior, actual, partial, prorated, diff };
-        }).filter(row => row.value != null || row.prior != null);
-        const last = rows.findLast(row => row.value != null) || rows.at(-1);
+        });
+        const last = rows.findLast(row => row.value != null) || rows.findLast(row => row.prior != null);
         root.querySelector('#history-heading').textContent = offset ? '12-month comparison' : 'Year comparison';
         change.previousElementSibling.textContent = offset ? 'Change from the same month a year earlier' : current + ' change relative to ' + reference;
         root.querySelector('#history-legend').innerHTML = `<span class="${text}">■ ${primaryLabel}</span> <span class="ms-2">■ ${priorLabel}</span>`;
@@ -190,9 +187,7 @@ function zkbInitHistory() {
             note.innerHTML += `<br>${describe(last.key)}`;
             if (last.prorated) note.innerHTML += ` · ${describe(last.priorKey)} prorated<br>${describe(last.priorKey)} actual ${format(last.actual)}`;
         }
-        change.classList.toggle('d-none', !matched.length);
-        change.previousElementSibling.hidden = !matched.length;
-        const step = (bars.clientWidth - 52) / Math.max(1, rows.length);
+        const step = (bars.clientWidth - 52) / rows.length;
         const peak = Math.max(.001, ...rows.flatMap(row => [row.value ?? 0, row.actual ?? 0]));
         const unit = 10 ** Math.floor(Math.log10(peak));
         const max = unitType === 'count' && peak < 10 ? Math.ceil(peak / 4) * 4 : Math.ceil(peak / unit * 4) * unit / 4;
@@ -242,15 +237,15 @@ function zkbInitHistory() {
                 <span>${describe(row.priorKey)} ${format(row.prior)}${row.prorated ? ' prorated' : ''}</span>
                 <span>${percent(row.diff)}</span>${row.prorated ? `<span>${format(row.actual)} actual</span>` : ''}`;
         }
-        if (!last) {
-            detail.textContent = 'No data for this period.';
-            bars.replaceChildren();
-            change.replaceChildren();
-            return;
-        }
-        show(last);
+        if (!matched.length) growth = '<text x="50%" y="50%" text-anchor="middle">No comparable months</text>';
+        if (last) show(last);
+        else detail.textContent = 'No data for this period.';
         for (const chart of [bars, change]) {
             chart.innerHTML = `<g fill="currentColor" font-size="11">${chart === bars ? compare : growth}</g>`;
+            if (!last) {
+                chart.onpointermove = chart.onpointerleave = null;
+                continue;
+            }
             chart.onpointermove = event => {
                 const x = event.clientX - chart.getBoundingClientRect().left;
                 show(rows[Math.floor((x - 48) / step)] || last);

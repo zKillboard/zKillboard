@@ -15,7 +15,7 @@ block content
     p No monthly figures are available yet.
   else
     #monthly-history(data-months=json_encode($months) data-regions=json_encode($regions))
-      .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2.mt-3.mb-2
+      .d-flex.flex-column.flex-sm-row.align-items-sm-center.justify-content-between.gap-2.mt-3.mb-2
         .d-flex.align-items-center.gap-3
           h2.h4.m-0 Monthly trend
           small#history-average.text-white

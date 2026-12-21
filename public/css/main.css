@@ -1785,6 +1785,26 @@ code {
 	outline: none;
 }
 
+#monthly-history {
+	container-type: inline-size;
+}
+
+#history-definition {
+	min-height: 1lh;
+}
+
+@container (width < 650px) {
+	#history-definition, #history-detail {
+		min-height: 2lh;
+	}
+}
+
+@container (width < 380px) {
+	#history-detail {
+		min-height: 3lh;
+	}
+}
+
 .kill-list {
 	container-type: inline-size;
 	--bs-table-hover-color: var(--bs-table-color);
