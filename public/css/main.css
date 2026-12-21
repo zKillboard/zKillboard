@@ -1780,6 +1780,10 @@ code {
 	color: #ddd;
 }
 
+#history-trend:focus:not(:focus-visible) {
+	outline: none;
+}
+
 .kill-list {
 	container-type: inline-size;
 	--bs-table-hover-color: var(--bs-table-color);

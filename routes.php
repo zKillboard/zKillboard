@@ -90,6 +90,7 @@ $routes = [
 	'/cache/bypass/login/patreon/' => ['GET', 'view/patreonlogin.php'],
 	'/cache/bypass/login/patreonauth' => ['GET', 'view/patreonauth.php'],
 	'/navbar/' => ['GET', 'view/navbar.php'],
+	'/history/' => ['GET', 'view/history.php'],
 	'/ztop/' => ['GET', 'view/ztop.php'],
 	'/sponsor/{type}/{killID}/[{value}/]' => ['GET', 'view/sponsor.php'],
 	'/kills/sponsored/' => ['GET', 'view/sponsored.php'],
