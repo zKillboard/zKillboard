@@ -67,7 +67,6 @@ block content
                 small#history-period.ms-auto
               svg#history-area.w-100.d-block(height="210" role="img" style="cursor: pointer; touch-action: pan-y")
               #history-key.d-flex.flex-wrap.gap-3.small.my-2
-              small Hover to inspect a month. Select it to end the 24-month window there.
             .col-lg-4
               h3.h5.mx-0.mt-0 Top regions by PvP kills
               table.table.table-sm.text-end
@@ -78,14 +77,7 @@ block content
                     th Kills
                     th Rank change
                 tbody#history-regions
-          details.mb-3.small
-            summary How these figures are counted
-            p.mt-2 PvP counts exclude NPC kills and padding. Active characters include attackers and victims. Corporations exclude NPC corporations. Each participant counts once per month.
-            p First-time and returning characters are based on recorded PvP. Region ranks compare the top ten with the preceding month.
-            p Attacker counts include all attackers listed on each PvP killmail.
         hr
-
-      p.small.text-body-secondary Select a comparison bar or month name to open Advanced Search. For partial months, prior-year totals are prorated by elapsed days, including today. A dash indicates unavailable data.
 
 block script
   script(defer src=('/js/history.js?v=' . ($version ?? '')))

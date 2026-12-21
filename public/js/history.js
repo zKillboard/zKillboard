@@ -440,7 +440,6 @@ function zkbInitHistory() {
         const peakMonth = keys.find(key => values[key] === peak);
         trend.onpointerleave = () => {
             point.textContent = 'Peak · ' + describe(peakMonth) + ' · ' + format(peak);
-            if (limit) point.textContent += '  ·  Drag to compare two 12-month periods.';
         };
         trend.onpointerleave();
     }

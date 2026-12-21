@@ -2,7 +2,7 @@
 
 function handler($request, $response, $args, $container)
 {
-    global $mdb;
+    global $mdb, $kvc;
 
     $months = [];
     $current = (int) gmdate('Ym');
@@ -21,11 +21,11 @@ function handler($request, $response, $args, $container)
             }
         }
     }
-    $details = __DIR__ . '/../cache/history-details.json';
+    $details = (array) $kvc->get('zkb:history:details');
     $regions = [];
-    if (is_file($details)) {
-        foreach (json_decode(file_get_contents($details), true, 512, JSON_THROW_ON_ERROR) as $key => $row) {
-            if (isset($months[$key])) $months[$key] += $row;
+    if ($details) {
+        foreach ($details['months'] as $key => $row) {
+            if (isset($months[$key])) $months[$key] += (array) $row;
         }
         foreach (file(__DIR__ . '/../public/data/mapRegions.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
             $region = json_decode($line, true);
@@ -43,7 +43,7 @@ function handler($request, $response, $args, $container)
         [
             'months' => $months,
             'regions' => $regions,
-            'detailsUpdated' => is_file($details) ? gmdate('M j, Y H:i', filemtime($details)) : null,
+            'detailsUpdated' => $details ? gmdate('M j, Y H:i', $details['updated']) : null,
             'pageType' => 'history',
         ]
     );

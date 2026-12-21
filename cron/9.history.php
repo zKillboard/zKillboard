@@ -1,26 +1,28 @@
 <?php
 
-// Build monthly detail from one chronological pass. Keep pilot IDs out of the page cache.
-$cache = __DIR__ . '/../cache/history-details.json';
-$checkpoint = __DIR__ . '/../cache/history-pilots.json';
-if (is_file($cache) && is_file($checkpoint) && gmdate('Ymd', filemtime($cache)) == gmdate('Ymd')) return;
-
 require_once __DIR__ . '/../init.php';
 if ($redis->get('zkb:reinforced')) return;
 
-$collection = $mdb->getCollection('killmails');
 $now = time();
-if (is_file($checkpoint)) {
-    $state = json_decode(file_get_contents($checkpoint), true, 512, JSON_THROW_ON_ERROR);
-    $savedStart = $start = $state['start'];
-    $seen = $state['seen'];
-    $months = $state['months'];
-    unset($state);
+$checkpoint = (array) $kvc->get('zkb:history:checkpoint');
+if (($checkpoint['completed'] ?? null) == gmdate('Ymd', $now)) return;
+
+$collection = $mdb->getCollection('killmails');
+$seen = $months = [];
+if ($checkpoint) {
+    $start = $checkpoint['start'];
+    $months = (array) $checkpoint['months'];
+    $slot = $checkpoint['slot'];
+    for ($i = 0; $i < $checkpoint['parts']; $i++) {
+        $part = $kvc->get("zkb:history:pilots:$slot:$i");
+        if ($part === null) throw new RuntimeException('Incomplete history checkpoint');
+        $seen += (array) $part;
+    }
+    unset($part);
 } else {
     $first = $collection->findOne([], ['sort' => ['dttm' => 1, 'killID' => 1], 'projection' => ['dttm' => 1]]);
     if (!$first) return;
     $start = strtotime($first['dttm']->toDateTime()->format('Y-m-01'));
-    $seen = $months = [];
 }
 
 // Stop between months during the initial backfill. Recheck the previous month for two days.
@@ -132,11 +134,21 @@ while ($start <= $now) {
     $start = $end;
 }
 $state ??= compact('start', 'seen', 'months');
-foreach ([$checkpoint => $state, $cache => $months] as $file => $data) {
-    if ($file == $checkpoint && $state['start'] == ($savedStart ?? null)) continue;
-    $json = json_encode($data, JSON_THROW_ON_ERROR);
-    if (file_put_contents("$file.tmp", $json) !== strlen($json) || !rename("$file.tmp", $file)) {
-        throw new RuntimeException("Could not publish $file");
+
+// Write the inactive slot first so interrupted jobs can resume from the last complete checkpoint.
+if ($state['start'] != ($checkpoint['start'] ?? null)) {
+    $slot = 1 - ($checkpoint['slot'] ?? 0);
+    $parts = 0;
+    foreach (array_chunk($state['seen'], 100000, true) as $part) {
+        $kvc->set("zkb:history:pilots:$slot:$parts", $part);
+        $parts++;
     }
+    $checkpoint = ['start' => $state['start'], 'months' => $state['months'], 'slot' => $slot, 'parts' => $parts];
 }
-if ($start <= $now) touch($cache, $now - 86400);
+
+$kvc->set('zkb:history:details', ['updated' => $now, 'months' => $months]);
+if ($start > $now) {
+    $checkpoint['completed'] = gmdate('Ymd', $now);
+    $redis->sadd('queueCacheTags', 'history');
+}
+$kvc->set('zkb:history:checkpoint', $checkpoint);
