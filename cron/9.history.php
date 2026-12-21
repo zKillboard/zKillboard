@@ -5,9 +5,32 @@ if ($redis->get('zkb:reinforced')) return;
 
 $now = time();
 $checkpoint = (array) $kvc->get('zkb:history:checkpoint');
+$collection = $mdb->getCollection('killmails');
+
+// Fill missing ISK totals newest first, without replaying pilot history.
+foreach (array_reverse((array) ($checkpoint['months'] ?? []), true) as $key => $month) {
+    if (isset($month->fitted, $month->droppable)) continue;
+    if (time() - $now >= 15) {
+        $kvc->set('zkb:history:checkpoint', $checkpoint);
+        return;
+    }
+    $from = strtotime($key . '01');
+    $totals = $collection->aggregate([
+        ['$match' => ['dttm' => [
+            '$gte' => new MongoDB\BSON\UTCDateTime($from * 1000),
+            '$lt' => new MongoDB\BSON\UTCDateTime(strtotime('+1 month', $from) * 1000),
+        ]]],
+        ['$group' => ['_id' => null,
+            'fitted' => ['$sum' => '$zkb.fittedValue'],
+            'droppable' => ['$sum' => '$zkb.totalDroppableValue'],
+        ]],
+    ])->toArray();
+    $month->fitted = $totals[0]['fitted'] ?? 0;
+    $month->droppable = $totals[0]['droppable'] ?? 0;
+    unset($checkpoint['completed']);
+}
 if (($checkpoint['completed'] ?? null) == gmdate('Ymd', $now)) return;
 
-$collection = $mdb->getCollection('killmails');
 $seen = $months = [];
 if ($checkpoint) {
     $start = $checkpoint['start'];
@@ -40,14 +63,14 @@ while ($start <= $now) {
             '_id' => 0, 'dttm' => 1, 'labels' => 1, 'vGroupID' => 1, 'attackerCount' => 1,
             'system.regionID' => 1, 'system.solarSystemID' => 1, 'involved.characterID' => 1,
             'involved.corporationID' => 1, 'involved.allianceID' => 1, 'zkb.totalValue' => 1,
-            'zkb.droppedValue' => 1, 'zkb.destroyedValue' => 1, 'zkb.totalDroppableValue' => 1,
+            'zkb.droppedValue' => 1, 'zkb.destroyedValue' => 1, 'zkb.totalDroppableValue' => 1, 'zkb.fittedValue' => 1,
         ],
         'batchSize' => 1000,
     ]);
     $m = array_fill_keys(['sample', 'pvp', 'npc', 'solo', 'capitals', 'supers', 'titans', 'structures',
-        'ganks', 'fw', 'dropped', 'destroyed', 'new', 'returning'], 0);
+        'ganks', 'fw', 'dropped', 'destroyed', 'fitted', 'droppable', 'new', 'returning'], 0);
     $pilots = $corps = $alliances = $systems = $regions = $prices = $space = $zones = $fleet = [];
-    $total = $capitalIsk = $eligible = $loot = $over1 = $over10 = $over100 = 0;
+    $total = $capitalIsk = $loot = $over1 = $over10 = $over100 = 0;
     foreach ($rows as $row) {
         $m['sample']++;
         $labels = array_flip($row['labels'] ?? []);
@@ -61,7 +84,8 @@ while ($start <= $now) {
         $m['dropped'] += $zkb['droppedValue'];
         $m['destroyed'] += $zkb['destroyedValue'];
         $droppable = $zkb['totalDroppableValue'] ?? 0;
-        $eligible += $droppable;
+        $m['droppable'] += $droppable;
+        $m['fitted'] += $zkb['fittedValue'] ?? 0;
         $loot += min($droppable, $zkb['droppedValue']);
         $group = (int) ($row['vGroupID'] ?? 0);
         if (in_array($group, [30, 485, 513, 547, 659, 883, 902, 1538, 4594, 5120], true)) {
@@ -117,7 +141,7 @@ while ($start <= $now) {
         $m['over10'] = $over10 * 100 / $n;
         $m['over100'] = $over100 * 100 / $n;
         $m['capitalShare'] = $total ? $capitalIsk * 100 / $total : null;
-        $m['loot'] = $eligible ? $loot * 100 / $eligible : null;
+        $m['loot'] = $m['droppable'] ? $loot * 100 / $m['droppable'] : null;
         $m['soloShare'] = $m['pvp'] ? $m['solo'] * 100 / $m['pvp'] : null;
         $m['characters'] = count($pilots);
         $m['corporations'] = count($corps);

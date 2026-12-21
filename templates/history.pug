@@ -48,34 +48,34 @@ block content
                 th
                 th Change
             tbody
-          small#history-note.d-block.mt-2
-      if ($detailsUpdated)
+          small#history-note.d-block.mt-2(style="min-height: 3lh")
+      if ($hasDetails)
         section#history-breakdown.mt-4
-          h2.h4.m-0 Monthly breakdown
-          p.small.text-body-secondary.my-2= 'Updated ' . $detailsUpdated
-          output#history-coverage.d-block.mb-3
           .row.g-3
             .col-lg-8
+              .d-flex.flex-wrap.align-items-baseline.justify-content-between.gap-2.mb-3
+                h2.h4.m-0 Monthly breakdown
+                output#history-coverage
               .d-flex.flex-wrap.align-items-center.gap-2.mb-2
-                label(for="history-split") Share by
+                label(for="history-split") Breakdown by
                 select#history-split.form-select.form-select-sm.w-auto
                   option(value="space") Security space
                   option(value="zones") Time zone
                   option(value="fleet") PvP attacker count
                   option(value="combat") PvP and NPC losses
-                  option(value="loot") Dropped and destroyed ISK
+                  option(value="loot") Dropped, destroyed, droppable and fitted ISK
                 small#history-period.ms-auto
               svg#history-area.w-100.d-block(height="210" role="img" style="cursor: pointer; touch-action: pan-y")
               #history-key.d-flex.flex-wrap.gap-3.small.my-2
             .col-lg-4
               h3.h5.mx-0.mt-0 Top regions by PvP kills
-              table.table.table-sm.text-end
+              table.table.table-sm.text-end(style="table-layout: fixed")
                 thead
                   tr
-                    th #
+                    th(style="width: 2em") #
                     th.text-start Region
-                    th Kills
-                    th Rank change
+                    th(style="width: 5em") Kills
+                    th(style="width: 7em") Rank change
                 tbody#history-regions
         hr
 

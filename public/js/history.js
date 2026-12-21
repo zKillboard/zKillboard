@@ -38,6 +38,8 @@ function zkbInitHistory() {
             median: ['Median ISK lost', 'isk', 'The middle killmail value, including hull and items.'],
             dropped: ['ISK dropped', 'isk', 'Value of items dropped as loot.'],
             destroyed: ['ISK destroyed', 'isk', 'Value destroyed, including hulls.'],
+            droppable: ['Droppable ISK', 'isk', 'Value of items eligible to drop, whether dropped or destroyed.'],
+            fitted: ['Fitted ISK', 'isk', 'Value of hulls and their fittings.'],
             loot: ['Loot fairy', 'share', 'Percentage of eligible item value that dropped, weighted by ISK.'],
             over1: ['Losses over 1b', 'share', 'Percentage of killmails worth more than 1 billion ISK.'],
             over10: ['Losses over 10b', 'share', 'Percentage of killmails worth more than 10 billion ISK.'],
@@ -156,7 +158,7 @@ function zkbInitHistory() {
         const offset = end % 100 !== 12;
         const primaryLabel = offset ? describe(timeline[start + 12]) + ' – ' + describe(end) : current;
         const priorLabel = offset ? describe(timeline[start]) + ' – ' + describe(timeline[start + 11]) : reference;
-        const prorate = (unitType === 'count' && metric !== 'daily') || ['isk', 'dropped', 'destroyed'].includes(metric);
+        const prorate = (unitType === 'count' && metric !== 'daily') || ['isk', 'dropped', 'destroyed', 'droppable', 'fitted'].includes(metric);
         const rows = names.map((_, i) => {
             const key = timeline[start + 12 + i];
             const name = names[key % 100 - 1];
@@ -265,13 +267,13 @@ function zkbInitHistory() {
         root.querySelector('#history-period').textContent = range.textContent;
         const labels = {
             space: { highsec: 'Highsec', lowsec: 'Lowsec', nullsec: 'Nullsec', 'w-space': 'Wormholes', pochven: 'Pochven', abyssal: 'Abyssal', drifter: 'Drifter', other: 'Other' },
-            zones: { au: '08–14', ru: '14–17', eu: '17–22', use: '22–04', usw: '04–08', other: 'Other' },
+            zones: { au: 'AU / China', ru: 'Russia', eu: 'Europe', use: 'USA East', usw: 'USA West', other: 'Other' },
             fleet: Object.fromEntries(['1', '2–4', '5–9', '10–24', '25–49', '50–99', '100–999', '1000+'].map(size => [size, size])),
             combat: { pvp: 'PvP', npc: 'NPC', other: 'Other' },
             loot: { dropped: 'Dropped', destroyed: 'Destroyed' }
         }[split.value];
-        if (split.value === 'zones' || split.value === 'fleet') {
-            const number = new Intl.NumberFormat(undefined, { minimumIntegerDigits: split.value === 'zones' ? 2 : 1 });
+        if (split.value === 'fleet') {
+            const number = new Intl.NumberFormat();
             for (const id in labels) labels[id] = labels[id].replace(/\d+/g, n => number.format(n));
         }
         const colors = split.value === 'space'
@@ -284,6 +286,10 @@ function zkbInitHistory() {
             plot += `<text x="0" y="${y + 4}">${wholePercent.format(pct / 100)}</text><path d="M36 ${y}H${area.clientWidth}" stroke="currentColor" opacity=".25"/>`;
         }
         const columns = [];
+        const lines = split.value === 'loot' ? [
+            { id: 'droppable', name: 'Droppable', color: '#71f0d9', points: [] },
+            { id: 'fitted', name: 'Fitted', color: '#fff', points: [] }
+        ] : [];
         const legends = period.map((date, i) => {
             const row = months[date];
             const x = 36 + step * i;
@@ -295,14 +301,23 @@ function zkbInitHistory() {
             const total = Object.values(data).reduce((a, b) => a + b, 0);
             if (!total) return '';
             const bounds = columns[i] = [182];
-            return Object.entries(labels).map(([id, name], j) => {
+            let legend = Object.entries(labels).map(([id, name], j) => {
                 const value = data[id];
                 const share = (value || 0) / total;
                 bounds.push(bounds[j] - 172 * share);
-                if (!value) return '';
+                if (!value && split.value !== 'loot') return '';
                 const amount = split.value === 'loot' ? formatISK(value) : value.toLocaleString();
                 return `<span><span style="color:${colors[j]}">■ ${name}</span> ${amount} · ${shareLabel(share)}</span>`;
             }).join('');
+            // Droppable and fitted overlap both outcomes. Plot each against total ISK.
+            for (const line of lines) {
+                const value = row[line.id];
+                if (value == null) continue;
+                const share = value / total;
+                line.points[i] = 182 - 172 * share;
+                legend += `<span><span style="color:${line.color}">━ ${line.name}</span> ${formatISK(value)} · ${shareLabel(share)}</span>`;
+            }
+            return legend;
         });
         // Join adjacent monthly shares at their midpoint, leaving gaps for missing months.
         columns.forEach((bounds, i) => {
@@ -315,6 +330,16 @@ function zkbInitHistory() {
                 plot += `<polygon points="${points[0].concat(points[1].reverse()).join(' ')}" fill="${colors[j]}" opacity="${months[period[i]].partialDays ? .55 : .9}"/>`;
             }
         });
+        for (const line of lines) {
+            let path = '';
+            line.points.forEach((y, i) => {
+                const x = 36 + step * i;
+                if (line.points[i - 1] == null) path += `M${x} ${y}`;
+                path += `L${x + step / 2} ${y}`;
+                if (line.points[i + 1] == null) path += `H${x + step}`;
+            });
+            plot += `<path d="${path}" fill="none" stroke="#111" stroke-width="4"/><path d="${path}" fill="none" stroke="${line.color}" stroke-width="2"/>`;
+        }
         area.innerHTML = `<g fill="currentColor" font-size="11">${plot}</g>`;
         area.setAttribute('aria-label', split.selectedOptions[0].text + ' by month');
         let displayed;
@@ -327,18 +352,19 @@ function zkbInitHistory() {
             key.innerHTML = legends[index] || '—';
             const rank = m => Object.entries(m?.regions || {}).sort((a, b) => b[1] - a[1]);
             const previous = rank(months[timeline[start + index - 1]]);
-            root.querySelector('#history-regions').innerHTML = rank(row).map(([id, count], i) => {
+            const rankings = rank(row);
+            root.querySelector('#history-regions').innerHTML = rankings.map(([id, count], i) => {
                 const prior = previous.findIndex(entry => entry[0] === id);
                 const delta = prior - i;
-                let movement = '<small class="fas fa-minus" aria-label="No comparison"></small>';
+                let movement = '<small class="align-middle fas fa-minus" aria-label="No comparison"></small>';
                 if (prior >= 0 && !row.partialDays) {
                     const icon = delta > 0 ? 'fa-arrow-up green' : delta < 0 ? 'fa-arrow-down red' : 'fa-minus green';
                     const title = delta ? 'Previously ranked #' + (prior + 1).toLocaleString() : 'No change in rank';
-                    movement = `<small class="fas ${icon}" title="${title}" aria-label="${title}"></small>`;
+                    movement = `<small class="align-middle fas ${icon}" title="${title}" aria-label="${title}"></small>`;
                     if (delta) movement += ' ' + Math.abs(delta).toLocaleString();
                 }
-                return `<tr><td>${(i + 1).toLocaleString()}</td><td class="text-start"><a href="/region/${id}/">${regions[id] || id}</a></td><td>${count.toLocaleString()}</td><td>${movement}</td></tr>`;
-            }).join('');
+                return `<tr><td>${(i + 1).toLocaleString()}</td><td class="text-start text-truncate" title="${regions[id] || id}"><a href="/region/${id}/">${regions[id] || id}</a></td><td>${count.toLocaleString()}</td><td>${movement}</td></tr>`;
+            }).join('') + '<tr class="invisible" aria-hidden="true"><td colspan="4">&nbsp;</td></tr>'.repeat(10 - rankings.length);
         }
         const indexAt = event => Math.floor((event.clientX - area.getBoundingClientRect().left - 36) / step);
         area.onpointermove = event => {
@@ -386,7 +412,7 @@ function zkbInitHistory() {
                 plot += `<text x="${x}" y="${bottom + 17}">${yearNumber.format(y)}</text>`;
             }
         });
-        root.querySelector('#history-average').textContent = line ? '━ 12-month average' : '12 complete months needed';
+        root.querySelector('#history-average').textContent = line ? '━ 12 month avg' : '12 complete months needed';
         if (line) plot += `<path d="${line}" stroke="white" stroke-width="2" stroke-linejoin="round" fill="none"/>`;
         trend.innerHTML = `<g fill="currentColor" font-size="11">${plot}</g>
             <rect width="${24 * width - 2}" y="1" height="${bottom - 2}" rx="3" fill="${color}" fill-opacity=".18" stroke="${color}" stroke-width="2"/>`;
@@ -425,7 +451,7 @@ function zkbInitHistory() {
             const key = timeline[Math.floor(at(event))];
             if (!key) return;
             point.textContent = describe(key) + ' · ' + format(values[key]);
-            if (averages[key] != null) point.textContent += ' · 12-month avg ' + format(averages[key]);
+            if (averages[key] != null) point.textContent += ' · 12 month avg ' + format(averages[key]);
         };
         trend.onlostpointercapture = () => {
             trend.style.cursor = 'grab';

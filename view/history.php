@@ -43,7 +43,7 @@ function handler($request, $response, $args, $container)
         [
             'months' => $months,
             'regions' => $regions,
-            'detailsUpdated' => $details ? gmdate('M j, Y H:i', $details['updated']) : null,
+            'hasDetails' => !empty($details),
             'pageType' => 'history',
         ]
     );
