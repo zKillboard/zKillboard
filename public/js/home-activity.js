@@ -1,5 +1,8 @@
-(() => {
+function zkbInitHomeActivity() {
     const section = document.getElementById('home-activity');
+    if (!section || section.dataset.ready) return;
+    section.dataset.ready = '1';
+
     const days = JSON.parse(section.dataset.days);
     const dates = Object.keys(days).slice(-90);
     const today = new Date().toISOString().slice(0, 10);
@@ -101,4 +104,6 @@
             inspect(selected);
         }).observe(chart);
     }
-})();
+}
+
+zkbInitHomeActivity();

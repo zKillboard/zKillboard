@@ -991,6 +991,7 @@ function normalizeAssetURL(url) {
 function runSpaPageInitializers(pageAssets) {
     const reusedScripts = pageAssets && pageAssets.reusedScripts ? pageAssets.reusedScripts : new Set();
     const loadedScripts = pageAssets && pageAssets.loadedScripts ? pageAssets.loadedScripts : new Set();
+    if (typeof window.zkbInitHomeActivity === "function" && document.querySelector("#home-activity") && hasSpaPageScript(reusedScripts, loadedScripts, "/js/home-activity.js")) window.zkbInitHomeActivity();
     if (typeof window.zkbInitOverview === "function" && document.querySelector("#killlist") && hasSpaPageScript(reusedScripts, loadedScripts, "/js/overview.js")) window.zkbInitOverview();
     if (typeof window.zkbInitTypeRanks === "function" && document.querySelector(".rank-table") && hasSpaPageScript(reusedScripts, loadedScripts, "/js/typeranks.js")) window.zkbInitTypeRanks();
     if (typeof window.zkbInitScanalyzer === "function" && document.querySelector("#scaninput") && hasSpaPageScript(reusedScripts, loadedScripts, "/js/scanalyzer.js")) window.zkbInitScanalyzer();
