@@ -60,6 +60,11 @@ function zkbInitHomeActivity() {
         averages[metric] = complete.slice(6).map((_, i) =>
             complete.slice(i, i + 7).reduce((sum, value) => sum + value, 0) / 7
         );
+        // Give the 95th percentile 20% headroom and keep the full trend line visible.
+        const sorted = [...values].sort((a, b) => a - b);
+        const peak = Math.max(1, sorted[Math.ceil(sorted.length * .95) - 1] * 1.2, ...averages[metric]);
+        const unit = 10 ** Math.floor(Math.log10(peak));
+        const max = Math.ceil(peak / unit * 2) * unit / 2;
         chart.onpointerdown = chart.onpointermove = event => {
             inspect(Math.floor((event.clientX - chart.getBoundingClientRect().left - 40) / chart.dataset.step));
         };
@@ -80,9 +85,6 @@ function zkbInitHomeActivity() {
             if (width <= 48) return;
             const step = (width - 48) / dates.length;
             chart.dataset.step = step;
-            const peak = Math.max(1, ...values, ...averages[metric]);
-            const unit = 10 ** Math.floor(Math.log10(peak));
-            const max = Math.ceil(peak / unit * 2) * unit / 2;
             const x = i => 40 + (i + .5) * step;
             const y = value => 114 - 104 * value / max;
             let svg = '';
@@ -95,7 +97,12 @@ function zkbInitHomeActivity() {
                 svg += `<text x="${x(i)}" y="133" text-anchor="${i === 0 ? 'start' : i === 89 ? 'end' : 'middle'}">${dates[i] === today ? 'Today' : labels[i]}</text>`;
             }
             values.forEach((value, i) => {
-                svg += `<rect x="${x(i) - step * .4}" y="${y(value)}" width="${step * .8}" height="${114 - y(value)}" fill="${color}" opacity=".4"/>`;
+                const top = y(Math.min(value, max));
+                svg += `<rect x="${x(i) - step * .4}" y="${top}" width="${step * .8}" height="${114 - top}" fill="${color}" opacity=".4"/>`;
+                if (value > max) {
+                    const half = Math.min(4, step * .45);
+                    svg += `<path d="M${x(i) - half} 8 L${x(i)} 2 L${x(i) + half} 8 Z" fill="${color}"/>`;
+                }
             });
             // The prior week anchors the line at the left edge of the visible window.
             const points = averages[metric].map((value, i) => Math.max(40, x(i - 1)) + ',' + y(value)).join(' ');
