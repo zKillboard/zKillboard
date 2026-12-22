@@ -40,7 +40,7 @@ function zkbInitHomeActivity() {
             const metric = chart.dataset.metric;
             output.querySelector(`[data-value="${metric}"]`).textContent = formatValue(metric, day[metric]);
             const average = averages[metric][selected + 1] ?? averages[metric].at(-1);
-            chart.previousElementSibling.querySelector('b').textContent = formatValue(metric, average);
+            output.querySelector(`[data-value="${metric}-7"]`).textContent = formatValue(metric, average);
             const x = 40 + (selected + .5) * chart.dataset.step;
             chart.querySelector('line')?.setAttribute('transform', 'translate(' + x + ' 0)');
         }
