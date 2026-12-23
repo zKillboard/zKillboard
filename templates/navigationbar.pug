@@ -143,6 +143,8 @@ nav.navbar.navbar-expand-md.navbar-dark.bg-black(style="margin-bottom: 0px;")
                   img.alli-image.eveimage.img-rounded(src="/img/transparent_32.png" alt=($navAllianceName . ' logo'))
           li.forloggedin.d-none
             hr.dropdown-divider
+            if (gmdate('Ymd') <= '20270114')
+              a.dropdown-item.text-warning.fw-bold(href="/account/2026-wrapped/" data-spa="off") 2026 Wrapped
             a.dropdown-item(href="/account/") Settings
             a.dropdown-item(href="/account/api/") API
             a.dropdown-item(href="/account/log/") Log

@@ -97,7 +97,7 @@ function trackerDashboardSummary($query)
 }
 
 function handler($request, $response, $args, $container) {
-    global $mdb, $redis, $templates, $adFreeMonthCost, $baseAddr;
+    global $mdb, $redis, $kvc, $templates, $adFreeMonthCost, $baseAddr;
     
     $req = $args['req'] ?? null;
     $reqid = $args['reqid'] ?? null;
@@ -112,6 +112,11 @@ function handler($request, $response, $args, $container) {
     }
 
     $userID = (int) User::getUserID();
+    if ($req === '2026-wrapped') {
+        if ($reqid !== null || $userID <= 0) return $response->withStatus(404);
+        return require __DIR__ . '/wrapped.php';
+    }
+
     $key = 'sitesettings';
     $error = '';
 

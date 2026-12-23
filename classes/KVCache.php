@@ -17,7 +17,7 @@ class KVCache
 		return new MongoDB\BSON\UTCDateTime((time() + $delta) * 1000);
 	}
 
-	public function get($key, $default = null)
+	public function get($key, $default = null, $associative = false)
 	{
 		$doc = $this->collection->findOne(
 			['key' => $key, 'expiresAt' => ['$gt' => self::now()]],
@@ -25,7 +25,7 @@ class KVCache
 		);
 		if ($doc === null || !isset($doc['value']))
 			return $default;
-		return json_decode($doc['value']);
+		return json_decode($doc['value'], $associative);
 	}
 
 	public function set($key, $value, $ttl = null)

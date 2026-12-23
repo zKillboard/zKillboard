@@ -88,6 +88,9 @@ block content
             .col-12.bg-black
               a#loginsideimage.btn.w-100.collapse(href="/ccpoauth2/" aria-label="Log in with EVE Online SSO")
                 img.w-100(src="/img/ssologin.png" loading="lazy" decoding="async" fetchpriority="low" alt="Log in with EVE Online SSO")
+              if (($pageType ?? '') == 'index' && gmdate('Ymd') <= '20270114')
+                a.d-block.rounded.mt-2.overflow-hidden(href="/account/2026-wrapped/" aria-label="2026 Wrapped" data-spa="off" style="background: #080d1c; border: 1px solid #d9ad53;")
+                  include components/wrapped_title.pug
               hr
             .alert.alert-info
               .text-center

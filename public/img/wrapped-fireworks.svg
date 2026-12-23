@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 84" preserveAspectRatio="none">
+  <defs>
+    <path id="spark" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/>
+    <g id="rays" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M0-5V-23M0-27V-28M2-4Q9-18 15-20M5-2Q18-9 28-6M4-4 19-17M7-3 19-7"/>
+      <path d="M3-12 5-22M11-12 16-16M22-11 26-12" stroke-width="2" stroke-dasharray=".5 4"/>
+    </g>
+    <g id="burst">
+      <use href="#rays"/>
+      <use href="#rays" transform="rotate(90)"/>
+      <use href="#rays" transform="rotate(180)"/>
+      <use href="#rays" transform="rotate(270)"/>
+      <use href="#spark" fill="#fff4ca"/>
+    </g>
+  </defs>
+  <use href="#burst" color="#75cfff" transform="translate(40 68) scale(.72)"/>
+  <use href="#burst" color="#ffcc68" transform="translate(18 23) rotate(-12) scale(1.15)"/>
+  <use href="#burst" color="#86cfff" transform="translate(184 11) scale(.8)"/>
+  <use href="#burst" color="#ffcc68" transform="translate(207 53) rotate(16) scale(1.25)"/>
+  <g fill="#ffe5a0">
+    <use href="#spark" x="58" y="14"/>
+    <use href="#spark" x="165" y="72"/>
+    <use href="#spark" x="214" y="10"/>
+    <use href="#spark" x="9" y="68"/>
+    <path d="M46 33l4-3 1 2-4 3zM64 48l2 4-2 1-2-4zM155 15l2-5 2 1-2 5zM170 40l4 3-1 2-4-3z"/>
+  </g>
+</svg>

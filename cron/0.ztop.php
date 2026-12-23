@@ -48,7 +48,7 @@ $knownRedisQueues = [
 	'zkb:updatemarket',
 	'zkb:updatenames'
 ];
-$mongoBackedQueues = ['queueAPI', 'queueApiCheck', 'queueInfo', 'queuePublish', 'queueRelatedSet', 'queueSocial', 'queueStats', 'queueStatsSet'];
+$mongoBackedQueues = ['queueAPI', 'queueApiCheck', 'queueInfo', 'queuePublish', 'queueRelatedSet', 'queueSocial', 'queueStats', 'queueStatsSet', 'queueWrapped'];
 foreach ($knownRedisQueues as $knownRedisQueue) $redis->sadd('queues', $knownRedisQueue);
 
 // Reconcile Mongo queue counters once at startup so stale Redis values do not persist.

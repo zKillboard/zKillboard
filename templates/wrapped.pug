@@ -1,0 +1,177 @@
+extends base.pug
+
+block vars
+  - $pageTitle = '2026 Wrapped';
+
+block title
+  include components/title.pug
+
+block style
+  style.
+    #wrapped {
+      max-width: 780px;
+      background: #060606;
+      color: #fff;
+      border: 1px solid #333;
+    }
+    #wrapped .carousel-item {
+      grid-area: 1 / 1;
+      min-width: 0;
+      min-height: 21rem;
+      --accent: #66bfff;
+      background: #151515;
+      border-top: 3px solid var(--accent);
+    }
+    #wrapped .carousel-item:not(.active) { visibility: hidden; }
+    #wrapped .kill { --accent: #96d643; }
+    #wrapped .loss { --accent: #ff8585; }
+    #wrapped .accent { color: var(--accent); }
+    #wrapped .wrapped-story, #wrapped p { text-wrap: balance; }
+    #wrapped p { color: #ccc; }
+    #wrapped .wrapped-caption { font-size: clamp(1.05rem, 2.35vh, 1.4rem); }
+    @media (min-width: 768px) {
+      #wrapped .with-kill {
+        display: grid;
+        grid-template-columns: 3fr minmax(0, 2fr);
+        grid-template-rows: auto 1fr 1fr;
+        max-width: 44rem;
+      }
+      #wrapped .with-kill h2 { grid-column: 1 / -1; }
+      #wrapped .wrapped-kill { grid-area: 2 / 2 / 4; }
+    }
+    @media (max-width: 767px) and (max-height: 740px) {
+      #wrapped .wrapped-kill > :is(a, img) { zoom: .625; }
+    }
+    #wrapped .btn {
+      background: #111;
+      color: #fff;
+      border: 1px solid #999;
+      min-height: 44px;
+    }
+    #wrapped [data-bs-slide="prev"] {
+      background: var(--zk-loss-background, #2f0202);
+      border-color: #ff8585;
+    }
+    #wrapped [data-bs-slide="next"] {
+      background: #001600;
+      border-color: #96d643;
+    }
+    #wrapped button:hover { text-decoration: underline; }
+    #wrapped a.btn:hover {
+      background: #66bfff;
+      color: #060606;
+      border-color: #66bfff;
+    }
+    #wrapped :focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+      box-shadow: none;
+    }
+
+block content
+  if (!empty($failed))
+    .alert.alert-warning(role="alert") We couldn't build your 2026 Wrapped. Please try again in 30 seconds.
+  elseif (empty($slides))
+    .row.related-status-wrap
+      .col-12.col-lg-10.col-xl-8
+        .related-status-card.related-status-card-wait(role="status")
+          h2 Building your 2026 Wrapped
+          p Assembling your PvP killmails and checking the damage.
+          p.related-status-meta This page will refresh automatically every 3 seconds.
+  else
+    - $homeIcon = match ($homeZone ?? null) { 'w-space', 'drifter' => 30579, 'abyssal' => 47761, 'highsec', 'lowsec', 'nullsec', 'pochven' => 16, default => 6 };
+    - $icons = [0 => 2048, 1 => 52996, 2 => 447, 3 => 210, 5 => $homeIcon, 6 => 3802, 7 => 22194, 8 => 26557, 9 => 40347, 10 => 12709, 11 => 2281, 12 => 11, 14 => 25, 16 => 24660, 17 => 3898, 18 => 5973, 19 => 21096, 20 => 28646, 21 => 2454, 22 => 224, 23 => 11370, 24 => 20587, 25 => 11014, 26 => 41411, 27 => 206, 28 => 1403, 29 => 21740, 30 => 23, 31 => 27116, 32 => 44992, 34 => 50, 35 => 3898, 39 => 2281, 40 => 29668, 41 => 52996];
+    - $visible = array_keys(array_filter($slides));
+    section#wrapped.carousel.mx-auto.my-2.rounded(data-bs-interval="false" aria-roledescription="carousel" aria-label="2026 PvP highlights")
+      .d-flex.align-items-center.gap-2.gap-sm-3.ps-3.ps-sm-4.rounded-top.overflow-hidden(style="background: #080d1c;")
+        img.rounded.my-2(src=(($image_server ?? 'https://images.evetech.net/') . 'characters/' . $characterID . '/portrait?size=128') width="48" height="48" alt="")
+        .fw-bold.text-break= $sessionusername ?? 'Capsuleer'
+        h1.m-0.ms-auto.flex-shrink-0.align-self-stretch.d-grid(aria-label="2026 Wrapped" style="width: clamp(112px, 31%, 220px);")
+          include components/wrapped_title.pug
+      .carousel-inner.d-grid
+        each $index, $position in $visible
+          - $slide = $slides[$index];
+          - $side = in_array($index, [0, 2, 3, 7, 9, 13, 15, 19, 21, 22, 23, 24, 26, 28, 34, 39, 41]) ? 'kill' : (in_array($index, [8, 10, 11, 14, 20, 25, 27, 29, 30, 31, 32, 33]) ? 'loss' : '');
+          .carousel-item.d-flex.flex-column.align-items-center.text-center.m-0.p-2.p-sm-3(class=(($position === 0 ? 'active ' : '') . $side) role="group" aria-roledescription="slide" aria-label=(($position + 1) . ' of ' . count($visible)))
+            .position-absolute.top-0.end-0.m-2.fw-bold(aria-hidden="true")= sprintf('%02d / %02d', $position + 1, count($visible))
+            .d-flex.align-items-center.lh-1(style="height: 72px;")
+              if (in_array($index, [4, 13, 15, 33]))
+                - $field = match ($index) { 4 => $ship, 13 => ['shipTypeID' => 670, 'shipName' => 'Capsule'], 15 => ['shipTypeID' => 11567, 'shipName' => 'Avatar'], 33 => $bulkShip };
+                - $imageSize = 128;
+                - $resizeImage = 72;
+                include components/image_ship.pug
+              elseif ($index === 36)
+                img.rounded(src="/img/region_64.png" width="64" height="64" alt="")
+              elseif ($index === 38 || $index === 42)
+                span.d-grid.align-items-center.display-5.fw-bold(style="width: 168px; height: 64px; background: url('/img/wrapped-fireworks.svg') center / contain no-repeat; color: #ffdc83;" aria-hidden="true") o7
+              elseif ($index === 37 || ($index === 20 && !empty($nemesisID)))
+                - $pilotID = $index === 20 ? $nemesisID : $characterID;
+                a(href=('/character/' . $pilotID . '/') target="_blank" rel="noopener" aria-label=(($index === 20 ? $slide[1] : ($sessionusername ?? 'Capsuleer')) . ' (opens in a new tab)'))
+                  img.rounded(src=(($image_character ?? 'https://images.evetech.net/characters/') . $pilotID . '/portrait?size=128') width="64" height="64" alt="")
+              else
+                img.rounded(src=('/img/icons/' . $icons[$index] . '_64.png') width="64" height="64" alt="" loading="lazy" decoding="async" onerror=("this.onerror=null; this.src='" . ($image_item ?? 'https://images.evetech.net/types/') . $icons[$index] . "/icon?size=64';"))
+            - $data = $killmails[$slide[4] ?? 0] ?? null;
+            .wrapped-story.w-100(class=($data ? 'with-kill' : ''))
+              h2.h5.my-2.text-white.text-uppercase.fw-bold= $slide[0]
+              if ($index === 19)
+                - $rank = 0;
+                ol.row.gx-2.justify-content-center.list-unstyled.mx-auto.mt-2.mb-0(style="max-width: 34rem;")
+                  each $pilot, $id in ((array) $slide[1])
+                    - $rank++;
+                    - $medal = [1 => '#ffda68', 2 => '#ccd5de', 3 => '#e9a26b'][$rank];
+                    - $parts = explode(' · ', $pilot, 2);
+                    li.col-4(class=(['', 'order-first pt-4', 'pt-4'][$rank - 1]))
+                      a.wrapplease.d-block(href=('/character/' . $id . '/') target="_blank" rel="noopener")
+                        span.position-relative.d-inline-block.mw-100.mb-3
+                          img.rounded.img-fluid(src=(($image_character ?? 'https://images.evetech.net/characters/') . $id . '/portrait?size=128') width=($rank == 1 ? 76 : 64) height=($rank == 1 ? 76 : 64) style=('border: 2px solid ' . $medal) alt="")
+                          span.badge.position-absolute.top-100.start-50.translate-middle.rounded-pill.text-black(style=('background-color: ' . $medal))= '#' . $rank
+                        span.d-block= $parts[0]
+                        span.visually-hidden (opens in a new tab)
+                      .fw-bold.accent= $parts[1] . ($parts[1] == '1' ? ' kill' : ' kills')
+              .wrapped-summary.align-self-end
+                if ($index === 38)
+                  .wrapped-totals.d-flex.justify-content-center.gap-2.mx-auto(style="max-width: 32rem;")
+                    each $stat, $i in $slide[1]
+                      if ($stat)
+                        .col.rounded.p-2.text-break(class=($i ? 'loss' : 'kill') style=($i ? 'background: var(--zk-loss-background, #2f0202);' : 'background: #001600;'))
+                          .h3.fw-bold.accent.mb-1= $stat[0]
+                          if ($stat[1])
+                            span= $stat[1]
+                elseif ($index !== 19 && (!$data || !in_array($index, [7, 8, 24, 34])))
+                  .display-3.fw-bold.text-break.accent= $slide[1]
+                .wrapped-caption.mt-2= $slide[2]
+              if ($data)
+                - $detailTarget = '_blank';
+                .wrapped-kill.mt-2.align-self-center
+                  include components/big_top_kill.pug
+              elseif (!empty($slide[4]))
+                a.btn.d-inline-flex.align-items-center.mt-3(href=('/kill/' . $slide[4] . '/') target="_blank" rel="noopener") View killmail ↗
+                  span.visually-hidden (opens in a new tab)
+              p.wrapped-caption.mx-auto.mt-2.mb-0(style="max-width: 32rem;")= $slide[3]
+      if (count($visible) > 1)
+        .d-flex.p-2.gap-2
+          button.btn.w-50.fw-bold(type="button" data-bs-target="#wrapped" data-bs-slide="prev" aria-label="Back to previous slide")
+            span.fas.fa-arrow-left.me-2(aria-hidden="true")
+            | Back
+          button.btn.w-50.fw-bold(type="button" data-bs-target="#wrapped" data-bs-slide="next" aria-label="Next slide")
+            | Next
+            span.fas.fa-arrow-right.ms-2(aria-hidden="true")
+      .visually-hidden(role="status" aria-atomic="true")
+      p.text-center.px-2.pb-2.mb-0= 'PvP snapshot taken ' . $snapshot . '. Frozen on first view. Available through Jan 14, 2027.'
+
+block script
+  script.
+    document.addEventListener('DOMContentLoaded', function () {
+      const deck = document.getElementById('wrapped');
+      if (!deck) return;
+      bootstrap.Carousel.getOrCreateInstance(deck);
+      deck.addEventListener('slide.bs.carousel', () => {
+        if (deck.querySelector('.active').contains(document.activeElement)) deck.querySelector('[data-bs-slide="next"]').focus();
+      });
+      deck.addEventListener('slid.bs.carousel', event => {
+        const slide = event.relatedTarget;
+        const story = slide.querySelector('.wrapped-story');
+        const lines = Array.from(story.querySelectorAll(':scope > :not(ol, .wrapped-summary, .wrapped-kill), .wrapped-summary > :not(.wrapped-totals), .wrapped-totals > div > *, .wrapped-kill > div, li'), el => el.textContent);
+        deck.querySelector('[role="status"]').textContent = 'Slide ' + slide.getAttribute('aria-label') + '. ' + lines.join('. ');
+      });
+    });
