@@ -5,6 +5,9 @@ if (time() >= strtotime('2027-01-15 00:00 UTC')) return $response->withStatus(41
 $key = "zkb:wrapped:2026:$userID";
 $data = $kvc->get($key, null, true);
 if ($data !== null) {
+    global $cookie_secret;
+    $data['wrapID'] = $userID;
+    $data['shareToken'] = hash_hmac('sha256', $key, $cookie_secret);
     return $container->get('view')->render($response, 'wrapped.pug', $data);
 }
 

@@ -82,10 +82,12 @@ block content
     - $homeIcon = match ($homeZone ?? null) { 'w-space', 'drifter' => 30579, 'abyssal' => 47761, 'highsec', 'lowsec', 'nullsec', 'pochven' => 16, default => 6 };
     - $icons = [0 => 2048, 1 => 52996, 2 => 447, 3 => 210, 5 => $homeIcon, 6 => 3802, 7 => 22194, 8 => 26557, 9 => 40347, 10 => 12709, 11 => 2281, 12 => 11, 14 => 25, 16 => 24660, 17 => 3898, 18 => 5973, 19 => 21096, 20 => 28646, 21 => 2454, 22 => 224, 23 => 11370, 24 => 20587, 25 => 11014, 26 => 41411, 27 => 206, 28 => 1403, 29 => 21740, 30 => 23, 31 => 27116, 32 => 44992, 34 => 50, 35 => 3898, 39 => 2281, 40 => 29668, 41 => 52996];
     - $visible = array_keys(array_filter($slides));
+    - $wrapName = $wrapName ?? $sessionusername ?? 'Capsuleer';
+    - $shareUrl = '/2026-wrapped/' . $wrapID . '/' . $shareToken . '/';
     section#wrapped.carousel.mx-auto.my-2.rounded(data-bs-interval="false" aria-roledescription="carousel" aria-label="2026 PvP highlights")
       .d-flex.align-items-center.gap-2.gap-sm-3.ps-3.ps-sm-4.rounded-top.overflow-hidden(style="background: #080d1c;")
-        img.rounded.my-2(src=(($image_server ?? 'https://images.evetech.net/') . 'characters/' . $characterID . '/portrait?size=128') width="48" height="48" alt="")
-        .fw-bold.text-break= $sessionusername ?? 'Capsuleer'
+        img.rounded.my-2(src=(($image_server ?? 'https://images.evetech.net/') . 'characters/' . $wrapID . '/portrait?size=128') width="48" height="48" alt="")
+        .fw-bold.text-break= $wrapName
         h1.m-0.ms-auto.flex-shrink-0.align-self-stretch.d-grid(aria-label="2026 Wrapped" style="width: clamp(112px, 31%, 220px);")
           include components/wrapped_title.pug
       .carousel-inner.d-grid
@@ -93,7 +95,11 @@ block content
           - $slide = $slides[$index];
           - $side = in_array($index, [0, 2, 3, 7, 9, 13, 15, 19, 21, 22, 23, 24, 26, 28, 34, 39, 41]) ? 'kill' : (in_array($index, [8, 10, 11, 14, 20, 25, 27, 29, 30, 31, 32, 33]) ? 'loss' : '');
           .carousel-item.d-flex.flex-column.align-items-center.text-center.m-0.p-2.p-sm-3(class=(($position === 0 ? 'active ' : '') . $side) role="group" aria-roledescription="slide" aria-label=(($position + 1) . ' of ' . count($visible)))
-            .position-absolute.top-0.end-0.m-2.fw-bold(aria-hidden="true")= sprintf('%02d / %02d', $position + 1, count($visible))
+            .position-absolute.top-0.end-0.m-2.fw-bold
+              div(aria-hidden="true")= sprintf('%02d / %02d', $position + 1, count($visible))
+              a.d-inline-flex.align-items-center.gap-1.py-2(href=$shareUrl data-zkb-copy-link="1" data-spa="off" aria-label="Share this 2026 Wrapped by copying its link" title="Copy link to this 2026 Wrapped")
+                span.fas.fa-share-alt.d-none.d-sm-inline(aria-hidden="true")
+                | Share
             .d-flex.align-items-center.lh-1(style="height: 72px;")
               if (in_array($index, [4, 13, 15, 33]))
                 - $field = match ($index) { 4 => $ship, 13 => ['shipTypeID' => 670, 'shipName' => 'Capsule'], 15 => ['shipTypeID' => 11567, 'shipName' => 'Avatar'], 33 => $bulkShip };
@@ -105,8 +111,8 @@ block content
               elseif ($index === 38 || $index === 42)
                 span.d-grid.align-items-center.display-5.fw-bold(style="width: 168px; height: 64px; background: url('/img/wrapped-fireworks.svg') center / contain no-repeat; color: #ffdc83;" aria-hidden="true") o7
               elseif ($index === 37 || ($index === 20 && !empty($nemesisID)))
-                - $pilotID = $index === 20 ? $nemesisID : $characterID;
-                a(href=('/character/' . $pilotID . '/') target="_blank" rel="noopener" aria-label=(($index === 20 ? $slide[1] : ($sessionusername ?? 'Capsuleer')) . ' (opens in a new tab)'))
+                - $pilotID = $index === 20 ? $nemesisID : $wrapID;
+                a(href=('/character/' . $pilotID . '/') target="_blank" rel="noopener" aria-label=(($index === 20 ? $slide[1] : $wrapName) . ' (opens in a new tab)'))
                   img.rounded(src=(($image_character ?? 'https://images.evetech.net/characters/') . $pilotID . '/portrait?size=128') width="64" height="64" alt="")
               else
                 img.rounded(src=('/img/icons/' . $icons[$index] . '_64.png') width="64" height="64" alt="" loading="lazy" decoding="async" onerror=("this.onerror=null; this.src='" . ($image_item ?? 'https://images.evetech.net/types/') . $icons[$index] . "/icon?size=64';"))
@@ -157,7 +163,9 @@ block content
             | Next
             span.fas.fa-arrow-right.ms-2(aria-hidden="true")
       .visually-hidden(role="status" aria-atomic="true")
-      p.text-center.px-2.pb-2.mb-0= 'PvP snapshot taken ' . $snapshot . '. Frozen on first view. Available through Jan 14, 2027.'
+      p.text-center.px-2.pb-2.mb-0
+        = 'PvP snapshot taken ' . $snapshot . '. Available through Jan 14, 2027.'
+        span.d-block We'll regenerate all wraps shortly after New Year's Day to include any remaining 2026 killmails.
 
 block script
   script.

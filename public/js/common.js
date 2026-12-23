@@ -1164,16 +1164,15 @@ function copyToClipboard(e) {
     }
 }
 
-function copyLinkClick(event) {
+async function copyLinkClick(event) {
     event.preventDefault();
     const href = this.getAttribute("href") || this.getAttribute("data-zkb-copy-link") || window.location.href;
     const link = new URL(href, window.location.origin).href;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(function () {
-            showToast("Campaign link copied to your clipboard");
-        }).catch(function () {
-            showToast("Unable to copy campaign link", 5000);
-        });
+    try {
+        await navigator.clipboard.writeText(link);
+        showToast("Link copied to your clipboard");
+    } catch {
+        window.prompt("Copy this link", link);
     }
 }
 
@@ -2480,20 +2479,11 @@ function stopPropagation(e) {
 
 
 function showToast(message, duration = 3000) {
-	// Ensure a container exists
-	let container = document.getElementById('toast-container');
-	if (!container) {
-		container = document.createElement('div');
-		container.id = 'toast-container';
-		document.body.appendChild(container);
-	}
-
-	// Create toast element
 	const toast = document.createElement('div');
 	toast.className = 'toast';
 	toast.textContent = message;
 
-	container.appendChild(toast);
+	document.getElementById('toast-container').appendChild(toast);
 
 	setTimeout(() => { toast.classList.add('show'); }, 10);
 
@@ -2506,13 +2496,7 @@ function hideToast(toast) {
 	if (!toast || !toast.parentNode) return;
 
 	toast.classList.remove('show');
-	setTimeout(function() {
-		const container = toast.parentNode;
-		if (container) {
-			toast.remove();
-			if (container.id === 'toast-container' && container.children.length === 0) container.remove();
-		}
-	}, 200);
+	setTimeout(() => toast.remove(), 200);
 }
 
 let setTimeTimeoutHandle = null;

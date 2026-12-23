@@ -18,6 +18,7 @@ $routes = [
 	'/information/{page}/' => ['GET', 'view/information.php'],
 	'/account/favorites/' => ['GET', 'view/favorites.php'],
 	'/account/favorites/{scope}/' => ['GET', 'view/favorites.php'],
+	'/2026-wrapped/{id:[0-9]+}/{token}/' => ['GET', 'view/wrapped_shared.php'],
 	'/related/{system}/{time}/[o/{options}/]' => ['GET', 'view/related.php'],
 	'/br/{battleID}/' => ['GET', 'view/battle_report.php'],
 	'/brsave/' => ['GET', 'view/brsave.php'],
