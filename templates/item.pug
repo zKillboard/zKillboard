@@ -28,7 +28,9 @@ block content
         a.nav-link.active(aria-current="page" href=('/item/' . $typeID . '/')) Description
     ul.navbar-nav.ms-auto.d-none.d-md-flex
       li.nav-item
-        a.nav-link(href=('https://www.jita.space/type/' . $typeID) target="_blank" rel="noopener noreferrer") JitaSpace
+        a.nav-link(href=('https://www.jita.space/type/' . $typeID) target="_blank" rel="noopener noreferrer")
+          img.me-1.align-middle(src="/img/jitaspace.png" width="16" height="16" alt="" loading="lazy" decoding="async")
+          | JitaSpace
   != nl2br(htmlspecialchars((string) ($info['description'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'))
   .clearfix
   hr
