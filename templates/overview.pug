@@ -107,6 +107,9 @@ block content
               a.nav-link(href=('https://evemaps.dotlan.net/alliance/' . rawurlencode($pageName ?? '') . '/') target="_blank" rel="noopener noreferrer") DOTLAN
             li.nav-item
               a.nav-link(href=('https://evewho.com/alliance/' . ($id ?? '')) target="_blank" rel="noopener noreferrer") EVEWho
+          else if (($key ?? '') == 'ship')
+            li.nav-item
+              a.nav-link(href=('https://www.jita.space/type/' . $id) target="_blank" rel="noopener noreferrer") JitaSpace
           else if (($key ?? '') == 'system')
             if (($detailData['regionID'] ?? 0) == 10000070)
               li.nav-item
